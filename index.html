@@ -2345,41 +2345,129 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <section id="pokemalos-extra-tools" class="card" style="margin-top:16px">
-  <h3>Velocidad, daño rápido y notas de run</h3>
-  <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
-    <input id="my-speed" type="number" placeholder="Tu Velocidad (stat/base)">
-    <input id="foe-speed" type="number" placeholder="Vel. rival">
-    <select id="item-scarf">
-      <option value="1">Sin Pañuelo Elegido</option>
-      <option value="1.5">Con Pañuelo Elegido (1.5x)</option>
-    </select>
-    <input id="move-power" type="number" placeholder="Potencia del golpe">
-    <select id="stab-mult">
-      <option value="1">Sin STAB (1x)</option>
-      <option value="1.5">Con STAB (1.5x)</option>
-    </select>
-    <select id="eff-mult">
-      <option value="1">Neutro (1x)</option>
-      <option value="2">Eficaz (2x)</option>
-      <option value="4">Doble eficacia (4x)</option>
-      <option value="0.5">Poco eficaz (0.5x)</option>
-    </select>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <h3 style="margin:0">Herramientas de Run</h3>
+      <span id="badge-chip" style="padding:3px 8px;border-radius:999px;font-size:.82rem;background:rgba(56,139,253,.18);border:1px solid rgba(56,139,253,.35)">
+        Medallas: 0/8
+      </span>
+      <span id="cap-chip" style="padding:3px 8px;border-radius:999px;font-size:.82rem;background:rgba(63,185,80,.18);border:1px solid rgba(63,185,80,.35)">
+        Cap: —
+      </span>
+    </div>
+    <button type="button" id="toggle-extra-tools" style="padding:6px 10px;border-radius:6px;cursor:pointer">
+      Ocultar herramientas
+    </button>
   </div>
-  <p id="speed-verdict" style="margin-top:10px;font-weight:600"></p>
-  <textarea id="run-notes" rows="3" placeholder="Notas de tu run (ej: llevar Baya Atania, cuidado con Explosión)..." style="width:100%;margin-top:8px"></textarea>
+
+  <div id="extra-tools-body" style="margin-top:12px">
+    <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <input id="run-badges" type="number" min="0" max="8" placeholder="Medallas (0-8)">
+      <input id="run-cap" type="number" min="1" max="100" placeholder="Level Cap actual">
+      <input id="my-speed" type="number" placeholder="Tu Velocidad (stat/base)">
+      <input id="foe-speed" type="number" placeholder="Vel. rival">
+      <select id="item-scarf">
+        <option value="1">Sin Pañuelo Elegido</option>
+        <option value="1.5">Con Pañuelo Elegido (1.5x)</option>
+      </select>
+      <input id="move-power" type="number" placeholder="Potencia del golpe">
+      <select id="stab-mult">
+        <option value="1">Sin STAB (1x)</option>
+        <option value="1.5">Con STAB (1.5x)</option>
+      </select>
+      <select id="eff-mult">
+        <option value="1">Neutro (1x)</option>
+        <option value="2">Eficaz (2x)</option>
+        <option value="4">Doble eficacia (4x)</option>
+        <option value="0.5">Poco eficaz (0.5x)</option>
+      </select>
+    </div>
+
+    <p id="speed-verdict" style="margin-top:10px;font-weight:600"></p>
+
+    <textarea id="run-notes" rows="3" placeholder="Notas de tu run (ej: llevar Baya Atania, cuidado con Explosión)..." style="width:100%;margin-top:8px"></textarea>
+
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)">
+      <strong style="font-size:.92rem">Registro rápido de bajas (Cementerio / MVP)</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+        <input id="loss-name" type="text" placeholder="Pokémon (ej: Gastrodon)" style="flex:1;min-width:140px">
+        <input id="loss-cause" type="text" placeholder="Muerta por / MVP (ej: Crítico de Garchomp)" style="flex:2;min-width:180px">
+        <button type="button" id="add-loss-btn" style="padding:6px 12px;border-radius:6px;cursor:pointer">Agregar</button>
+      </div>
+      <ul id="loss-log-list" style="margin:8px 0 0;padding-left:18px;font-size:.88rem"></ul>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)">
+      <button type="button" id="export-full-backup" style="padding:6px 10px;border-radius:6px;background:#238636;color:#fff;border:none;cursor:pointer">
+        Exportar backup completo (.json)
+      </button>
+      <label style="padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.25);cursor:pointer;font-size:.9rem">
+        Importar backup (.json)
+        <input id="import-full-backup" type="file" accept="application/json,.json" style="display:none">
+      </label>
+      <button type="button" id="wipe-run-btn" style="padding:6px 10px;border-radius:6px;background:#da3633;color:#fff;border:none;cursor:pointer;margin-left:auto">
+        Wipe / Reset Run
+      </button>
+    </div>
+  </div>
 </section>
 
 <script>
 (function initPokemalosExtras() {
-  const notesEl = document.getElementById('run-notes');
-  const verdictEl = document.getElementById('speed-verdict');
-  const ids = ['my-speed', 'foe-speed', 'item-scarf', 'move-power', 'stab-mult', 'eff-mult'];
+  const KEYS = {
+    notes: 'pokemalos_notes_v1',
+    badges: 'pokemalos_badges_v1',
+    cap: 'pokemalos_cap_v1',
+    losses: 'pokemalos_losses_v1',
+    collapsed: 'pokemalos_tools_collapsed_v1'
+  };
 
-  if (notesEl) {
-    notesEl.value = localStorage.getItem('pokemalos_notes_v1') || '';
-    notesEl.addEventListener('input', () => localStorage.setItem('pokemalos_notes_v1', notesEl.value));
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
+  const bodyEl = document.getElementById('extra-tools-body');
+  const toggleBtn = document.getElementById('toggle-extra-tools');
+  function applyCollapse(collapsed) {
+    if (!bodyEl || !toggleBtn) return;
+    bodyEl.style.display = collapsed ? 'none' : 'block';
+    toggleBtn.textContent = collapsed ? 'Mostrar herramientas' : 'Ocultar herramientas';
+  }
+  applyCollapse(localStorage.getItem(KEYS.collapsed) === '1');
+  toggleBtn?.addEventListener('click', () => {
+    const next = localStorage.getItem(KEYS.collapsed) !== '1';
+    localStorage.setItem(KEYS.collapsed, next ? '1' : '0');
+    applyCollapse(next);
+  });
+
+  const badgesEl = document.getElementById('run-badges');
+  const capEl = document.getElementById('run-cap');
+  const badgeChip = document.getElementById('badge-chip');
+  const capChip = document.getElementById('cap-chip');
+  function syncChips() {
+    const b = badgesEl?.value || localStorage.getItem(KEYS.badges) || '0';
+    const c = capEl?.value || localStorage.getItem(KEYS.cap) || '';
+    if (badgeChip) badgeChip.textContent = `Medallas: ${b}/8`;
+    if (capChip) capChip.textContent = c ? `Cap: Nv. ${c}` : 'Cap: —';
+  }
+  if (badgesEl) {
+    badgesEl.value = localStorage.getItem(KEYS.badges) || '';
+    badgesEl.addEventListener('input', () => { localStorage.setItem(KEYS.badges, badgesEl.value); syncChips(); });
+  }
+  if (capEl) {
+    capEl.value = localStorage.getItem(KEYS.cap) || '';
+    capEl.addEventListener('input', () => { localStorage.setItem(KEYS.cap, capEl.value); syncChips(); });
+  }
+  syncChips();
+
+  const notesEl = document.getElementById('run-notes');
+  if (notesEl) {
+    notesEl.value = localStorage.getItem(KEYS.notes) || '';
+    notesEl.addEventListener('input', () => localStorage.setItem(KEYS.notes, notesEl.value));
+  }
+
+  const verdictEl = document.getElementById('speed-verdict');
+  const calcIds = ['my-speed', 'foe-speed', 'item-scarf', 'move-power', 'stab-mult', 'eff-mult'];
   function calc() {
     if (!verdictEl) return;
     const mySpd = (Number(document.getElementById('my-speed')?.value) || 0) * (Number(document.getElementById('item-scarf')?.value) || 1);
@@ -2396,17 +2484,95 @@ document.addEventListener('DOMContentLoaded', () => {
 
     verdictEl.textContent = `${turnTxt} Índice de golpe: ${score} (estimación orientativa, no reemplaza IVs/EVs).`;
   }
-
-  ids.forEach(id => {
+  calcIds.forEach((id) => {
     document.getElementById(id)?.addEventListener('input', calc);
     document.getElementById(id)?.addEventListener('change', calc);
   });
   calc();
+
+  const lossListEl = document.getElementById('loss-log-list');
+  const lossNameEl = document.getElementById('loss-name');
+  const lossCauseEl = document.getElementById('loss-cause');
+  function loadLosses() {
+    try { return JSON.parse(localStorage.getItem(KEYS.losses) || '[]'); } catch { return []; }
+  }
+  function renderLosses() {
+    if (!lossListEl) return;
+    const items = loadLosses();
+    lossListEl.innerHTML = items.map((it, idx) =>
+      `<li style="margin-bottom:4px"><strong>${it.name}</strong>: ${it.cause} <button type="button" data-del="${idx}" style="margin-left:6px;font-size:.75rem;cursor:pointer">✕</button></li>`
+    ).join('');
+    lossListEl.querySelectorAll('button[data-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const arr = loadLosses();
+        arr.splice(Number(btn.dataset.del), 1);
+        localStorage.setItem(KEYS.losses, JSON.stringify(arr));
+        renderLosses();
+      });
+    });
+  }
+  document.getElementById('add-loss-btn')?.addEventListener('click', () => {
+    const name = lossNameEl?.value.trim();
+    const cause = lossCauseEl?.value.trim();
+    if (!name || !cause) return;
+    const arr = loadLosses();
+    arr.push({ name, cause, at: new Date().toLocaleDateString() });
+    localStorage.setItem(KEYS.losses, JSON.stringify(arr));
+    lossNameEl.value = '';
+    lossCauseEl.value = '';
+    renderLosses();
+  });
+  renderLosses();
+
+  document.getElementById('export-full-backup')?.addEventListener('click', () => {
+    const dump = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !k.toLowerCase().includes('cache')) dump[k] = localStorage.getItem(k);
+    }
+    const blob = new Blob([JSON.stringify({ app: 'Pokemalos', exportedAt: new Date().toISOString(), data: dump }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `pokemalos-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById('import-full-backup')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const data = parsed?.data || parsed;
+        Object.entries(data).forEach(([k, v]) => {
+          if (typeof v === 'string') localStorage.setItem(k, v);
+        });
+        alert('Backup importado. Se va a recargar la página.');
+        location.reload();
+      } catch {
+        alert('El archivo JSON no es válido.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('wipe-run-btn')?.addEventListener('click', () => {
+    if (!confirm('¿Seguro que querés reiniciar la run? Se borrarán equipo, caja, cementerio, rutas, notas, medallas y bajas (el caché de PokéAPI se mantiene).')) return;
+    const toDelete = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !k.toLowerCase().includes('cache')) toDelete.push(k);
+    }
+    toDelete.forEach((k) => localStorage.removeItem(k));
+    location.reload();
+  });
 })();
 </script>
 
 <footer style="text-align:center;padding:18px 12px;opacity:.8;font-size:.9rem">
-  Creada por Thiago Roa
+  Creada por Thiago Rojas
 </footer>
 </body>
 </html>
