@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#0b1020">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>Pokemalos v1.3 · Pokémon Roles</title>
+  <title>Pokemalos v1.4 · Entrenador Estratégico Pokémon</title>
   <style>
   :root{
     --bg:#0b1020;--panel:#141c2f;--panel2:#1b2740;--line:#2b3853;
@@ -130,8 +130,15 @@
   .toast.show{opacity:1;transform:translateY(0)}
   .toast.err{border-color:var(--red);background:#331a23}
   .toast.ok{border-color:var(--green);background:#152c26}
+  .coach-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  .coach-box{background:#0d1526;border:1px solid #2b3a59;border-radius:13px;padding:13px}
+  .coach-box.good{border-color:#2f6b57;background:#10221e}
+  .coach-box.warn{border-color:#7d5b2d;background:#241c12}
+  .coach-box h4{margin:0 0 6px;font-size:14px}
+  .coach-list{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+  .coach-list li{margin-bottom:5px}
   @media(max-width:900px){
-    .twocol,.threecol,.prep-grid,.ab-meta{grid-template-columns:1fr}
+    .twocol,.threecol,.prep-grid,.ab-meta,.coach-grid{grid-template-columns:1fr}
     .coverage{grid-template-columns:repeat(3,1fr)}
     .teamgrid{grid-template-columns:repeat(2,1fr)}
     .type-grid{grid-template-columns:repeat(3,1fr)}
@@ -166,7 +173,7 @@
 <body>
 <header>
   <div class="wrap top">
-    <div class="brand"><span class="ball"></span> POKEMALOS <span style="font-size:11px;color:var(--green);letter-spacing:0">v1.3</span></div>
+    <div class="brand"><span class="ball"></span> POKEMALOS <span style="font-size:11px;color:var(--green);letter-spacing:0">v1.4</span></div>
     <nav>
       <button class="tab primary" data-tab="dex">Pokédex</button>
       <button class="tab" data-tab="roles">Roles</button>
@@ -246,7 +253,7 @@
     <div class="card">
       <h2>Resumen rápido de lectura</h2>
       <div class="threecol">
-        <div class="ability"><b>⚔️ Sweeper / Special Sweeper</b><small>Buena Velocidad + Ataque o At. Esp. Entra seguro, mete daño consistente y cierra peleas para reducir críticos.</small></div>
+        <div class="ability"><b>⚔️ Sweeper / Special Sweeper</b><small>Buena Velocidad + Ataque o At. Esp. No siempre entra seguro: aprovecha oportunidades para cerrar combates y limitar turnos de exposición.</small></div>
         <div class="ability"><b>🧱 Tank / Wall</b><small>PS y defensas sólidas para recibir golpes, estabilizar la partida y servir de pivote defensivo.</small></div>
         <div class="ability"><b>🤝 Support / Pivot</b><small>Estados, pantallas, hazards, bajadas de ataque (Intimidación) o cambios seguros con inmunidades.</small></div>
       </div>
@@ -260,11 +267,11 @@
         <div class="ability"><b>⚔️ Physical Sweeper</b><small>Atacante físico rápido. Busca debilitar rivales antes de que respondan. <i>Stats clave:</i> Ataque y Velocidad. <i>Ejemplos:</i> Garchomp, Gyarados, Dugtrio.</small></div>
         <div class="ability"><b>✨ Special Sweeper</b><small>Atacante especial rápido; ignora Intimidación y aprovecha baja Def. Esp. rival. <i>Stats clave:</i> At. Esp. y Velocidad. <i>Ejemplos:</i> Alakazam, Gengar, Starmie.</small></div>
         <div class="ability"><b>📈 Setup Sweeper</b><small>Usa un movimiento para potenciarse (Danza Dragón, Danza Espada, Paz Mental, Maquinación) ante un rival pasivo y luego intenta barrer.</small></div>
-        <div class="ability"><b>💥 Wallbreaker</b><small>Sacrifica algo de velocidad por potencia bruta para abrir huecos en Pokémon defensivos. <i>Ejemplos:</i> Heracross, Machamp, Chi-Yu.</small></div>
-        <div class="ability"><b>🧱 Tank (Tanque)</b><small>Resiste golpes por ambos lados y además pega decente para estabilizar un combate. <i>Ejemplos:</i> Snorlax, Swampert, Lapras.</small></div>
+        <div class="ability"><b>💥 Wallbreaker</b><small>Prioriza potencia bruta para abrir huecos en muros defensivos. No necesita sacrificar velocidad obligatoriamente (puede ser rápido o lento). <i>Ejemplos:</i> Heracross, Machamp, Lucario.</small></div>
+        <div class="ability"><b>🧱 Tank (Tanque)</b><small>Combina aguante con capacidad ofensiva útil. Puede especializarse en defensa física, especial o mixta según su generación. <i>Ejemplos:</i> Snorlax, Swampert, Lapras.</small></div>
         <div class="ability"><b>🛡️ Physical Wall</b><small>Muro especializado en frenar atacantes físicos gracias a Defensa y PS. <i>Ejemplos:</i> Skarmory, Cloyster.</small></div>
         <div class="ability"><b>🔮 Special Wall</b><small>Muro especializado en frenar atacantes especiales con Def. Esp. y PS. <i>Ejemplos:</i> Blissey, Tentacruel, Milotic.</small></div>
-        <div class="ability"><b>🤝 Support (Apoyo)</b><small>Facilita el trabajo al resto: pantallas, estados, curación, Protección o bajadas de stats.</small></div>
+        <div class="ability"><b>🤝 Support (Apoyo)</b><small>Aporta funciones de apoyo (pantallas, estados, curación, Protección o control de stats). No necesita reunirlas todas a la vez.</small></div>
         <div class="ability"><b>🔁 Pivot</b><small>Entra ante ataques resistidos o inmunes o usa Ida y Vuelta / Voltiocambio para traer al compañero ideal.</small></div>
         <div class="ability"><b>⚡ Revenge Killer</b><small>Remata amenazas debilitadas mediante <b>velocidad superior</b> (natural o con Pañuelo Elegido) y/o <b>ataques de prioridad</b> (Acua Jet, Velocidad Extrema, Golpe Bajo). No es obligatorio que tenga prioridad.</small></div>
         <div class="ability"><b>🪨 Lead / Hazard Setter</b><small>Abre el combate colocando Trampa Rocas, Púas o Púas Tóxicas (en aventura/Nuzlocke casual no es obligatorio).</small></div>
@@ -317,8 +324,8 @@
       <div class="section">
         <h3>2. Proporciones de roles (orientativas)</h3>
         <div class="twocol">
-          <div class="info-box"><b>⚖️ Equilibrado (3 / 2 / 1)</b><small><b>3 Sweepers</b> · <b>2 Tanks</b> · <b>1 Support</b>. En aventura casual no necesitás obligatoriamente Hazard Setter ni Pivot.</small></div>
-          <div class="info-box"><b>🚀 Ofensivo (4 / 1 / 1)</b><small><b>4 Sweepers</b> · <b>1 Tank</b> · <b>1 Support</b>. Útil cuando cerrar rápido reduce turnos de riesgo.</small></div>
+          <div class="info-box"><b>⚖️ Equilibrado (orientativo)</b><small>Combiná atacantes, aguante y apoyo según el juego. En aventura casual no necesitás obligatoriamente Hazard Setter ni Pivot.</small></div>
+          <div class="info-box"><b>🚀 Ofensivo (orientativo)</b><small>Útil cuando podés presionar sin regalar turnos, evaluando siempre precisión y cobertura real.</small></div>
         </div>
       </div>
 
@@ -335,9 +342,9 @@
         <h3>4. Los mandamientos para sobrevivir en Nuzlocke</h3>
         <div class="twocol">
           <div class="info-box"><b>📈 Niveles / Level Caps</b><small>Respetá el límite del as del gimnasio; no recomiendes subir por encima del cap.</small></div>
-          <div class="info-box"><b>🎲 Play Around the Crit (RNG)</b><small>Asumí críticos, fallos o estados. Si tenés duda, cambiá.</small></div>
-          <div class="info-box"><b>⚡ Terminá peleas rápido</b><small>Menos turnos = menos exposición a críticos y estados.</small></div>
-          <div class="info-box"><b>🗺️ Encounter Routing (Dupes Clause)</b><small>Atrapá primero comunes para depurar el pool <span id="exRoute">(ej. buscar a Gible en Platino).</span></small></div>
+          <div class="info-box"><b>🎲 Play Around the Crit (RNG)</b><small>Evaluá el peligro real de cambiar frente a las alternativas disponibles; no cambies a ciegas ante cualquier posibilidad de crítico.</small></div>
+          <div class="info-box"><b>⚡ Ritmo y exposición</b><small>Cerrar rápido reduce turnos de exposición, pero no garantiza evitar críticos, estados o ataques de prioridad.</small></div>
+          <div class="info-box"><b>🗺️ Encounter Routing (Dupes Clause)</b><small>Verificá juego, edición y probabilidades; una cláusula no garantiza un encuentro específico <span id="exRoute">(ej. buscar a Gible en Platino).</span></small></div>
           <div class="info-box"><b>🎯 Precisión sobre potencia</b><small>Preferí movimientos estables cuando el fallo cuesta una vida.</small></div>
           <div class="info-box"><b>🧠 Reglas claras y sin piloto automático</b><small>Respetá Dupes Clause, Shiny Clause y tus reglas personalizadas.</small></div>
         </div>
@@ -350,7 +357,7 @@
         <label class="check-item"><input type="checkbox"> ¿Roté la caja usando solo Pokémon disponibles y vivos?</label>
         <label class="check-item"><input type="checkbox"> ¿Verifiqué si la generación usa categoría por tipo (pre-Gen 4) o por movimiento (Gen 4+)?</label>
         <label class="check-item"><input type="checkbox"> ¿Tengo un <b>Plan B</b> concreto si hay crítico o fallo?</label>
-        <label class="check-item"><input type="checkbox"> ¿Guardé la partida antes de entrar al gimnasio o ruta?</label>
+        <label class="check-item"><input type="checkbox"> ¿Guardé la partida según mis reglas Nuzlocke antes de entrar al gimnasio o ruta?</label>
       </div>
     </div>
   </section>
@@ -406,6 +413,20 @@
       </div>
 
       <div id="levelCapBanner" class="note" style="margin-bottom:12px"></div>
+      <div class="card" style="background:#0d1526;border-color:#33466b;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <div>
+            <h3 style="margin:0">🧠 Entrenador Estratégico Pokemalos v1.4</h3>
+            <div class="muted" style="font-size:12.5px">Diagnóstico argumentado (A–E), núcleos, carencias, alternativas y preparación para el próximo combate.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <label class="muted" style="font-size:12px">Cap manual:</label>
+            <input id="customCapInput" type="number" min="1" max="100" class="field" style="width:86px;padding:6px 8px" placeholder="Auto">
+            <button type="button" class="small" id="clearCustomCapBtn">Auto</button>
+          </div>
+        </div>
+        <div id="coachReport"></div>
+      </div>
 
       <div class="roster-picker">
         <div class="roster-head">
@@ -527,7 +548,7 @@
     </div>
   </section>
 
-  <div class="footer">Pokemalos v1.3 · Proyecto independiente y no oficial. Datos base: PokéAPI.</div>
+  <div class="footer">Pokemalos v1.4 · Entrenador estratégico multigeneración · Datos base: PokéAPI y catálogo verificado.</div>
 </main>
 
 <!-- DATALISTS GLOBALES -->
@@ -1099,6 +1120,9 @@ document.addEventListener('DOMContentLoaded', () => {
     abilities: 'pokemalos_ab_cache_v1',
     evo: 'pokemalos_evo_cache_v1'
   };
+  const STORE_CUSTOM_CAP = 'pokemalos_custom_cap_v1';
+  let customLevelCap = lsGet(STORE_CUSTOM_CAP, null);
+
   function lsGet(key, fallback) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
   }
@@ -1364,6 +1388,112 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tab === 'routes') renderRoutes();
   }
 
+  function getEffectiveLevelCap() {
+    if (customLevelCap && Number(customLevelCap) >= 1 && Number(customLevelCap) <= 100) {
+      return { cap: Number(customLevelCap), source: 'Cap personalizado' };
+    }
+    const info = getSelectedLeaderCap();
+    return info ? { cap: info.cap, source: info.name } : { cap: null, source: '' };
+  }
+
+  function getRoleJustification(p) {
+    const hasStats = Array.isArray(p.stats) && p.stats.length > 0;
+    const roles = classify(p);
+    const reasons = [];
+    const hp = statScore(p, 'hp'), atk = statScore(p, 'attack'), def = statScore(p, 'defense');
+    const spa = statScore(p, 'special-attack'), spd = statScore(p, 'special-defense'), spe = statScore(p, 'speed');
+    if (hasStats) {
+      reasons.push(`base PS ${hp}/Atk ${atk}/Def ${def}/SpA ${spa}/SpD ${spd}/Vel ${spe}`);
+    } else {
+      reasons.push('sin stats base verificadas (estimación por tipos/movimientos)');
+    }
+    if (p.ability) reasons.push(`hab. ${p.ability}`);
+    if (p.item) reasons.push(`obj. ${p.item}`);
+    if (p.moves?.length) reasons.push(`movs: ${p.moves.join(', ')}`);
+    return { roles, text: reasons.join(' · '), hasStats };
+  }
+
+  function renderCoachReport() {
+    const el = $('coachReport');
+    if (!el) return;
+    const active = team.filter(p => !p.fainted);
+    const gen = getSelectedGen();
+    const activeTypes = getActiveTypeList();
+    const gKey = $('gameSelect')?.value || lsGet(STORE.game, 'frlg');
+    const gObj = DATA.gamesDB[gKey] || DATA.gamesDB.frlg;
+    const leader = gObj.leaders.find(l => l.id === ($('leaderSelect')?.value || lsGet(STORE.leader, gObj.leaders[0]?.id))) || gObj.leaders[0];
+    const capInfo = getEffectiveLevelCap();
+
+    if (!active.length) {
+      const boxHint = box.length ? ` Tenés ${box.length} Pokémon vivos en Caja (${box.slice(0,3).map(x=>x.name).join(', ')}) que podés subir al equipo.` : '';
+      const graveHint = grave.length ? ` Los ${grave.length} caído(s) en Cementerio están excluidos.` : '';
+      el.innerHTML = `<div class="note warn"><b>Sin integrantes activos.</b>${esc(boxHint)}${esc(graveHint)}</div>`;
+      return;
+    }
+
+    const good = [];
+    const namesLower = active.map(p => toPokeSlug(p.name));
+    if (namesLower.includes('gyarados') && namesLower.includes('swampert')) {
+      good.push('Núcleo Gyarados + Swampert: Gyarados (Agua/Volador) es inmune a Tierra y Swampert (Agua/Tierra) es inmune a Eléctrico; ojo, Swampert tiene 4× a Planta y Gyarados 4× a Eléctrico.');
+    }
+    const immTypes = activeTypes.filter(atk => active.some(p => effectiveDmgMult(atk, p.types || [], p.ability) === 0));
+    if (immTypes.length) good.push(`Inmunidades activas (${immTypes.map(t => typeEsNames[t]).join(', ')}) para absorber ataques sin daño directo.`);
+    const physCount = active.filter(p => classify(p).some(r => r.includes('Physical') || r === 'Wallbreaker')).length;
+    const specCount = active.filter(p => classify(p).some(r => r.includes('Special'))).length;
+    if (physCount && specCount) good.push(`Doble eje ofensivo (${physCount} físico/s y ${specCount} especial/es) para no depender de un solo lado defensivo.`);
+    if (!good.length) good.push(`Equipo de ${active.length} integrantes en ${gObj.name} (Gen ${gen}) con base para rotar según el cruce.`);
+
+    const missing = [];
+    const sharedWeak = [];
+    activeTypes.forEach(atk => {
+      const w = active.filter(p => effectiveDmgMult(atk, p.types || [], p.ability) > 1);
+      if (w.length >= 2) sharedWeak.push(`${typeEsNames[atk]} (${w.length}/${active.length})`);
+    });
+    if (sharedWeak.length) missing.push(`Debilidades compartidas: ${sharedWeak.join(', ')}.`);
+    const coveredByStab = new Set();
+    active.forEach(p => (p.types || []).forEach(t => activeTypes.forEach(def => { if (dmgMult(t, [def]) >= 2) coveredByStab.add(def); })));
+    const uncovered = activeTypes.filter(def => !coveredByStab.has(def));
+    if (uncovered.length) missing.push(`Sin STAB 2× verificado contra: ${uncovered.slice(0,5).map(t => typeEsNames[t]).join(', ')}.`);
+    if (capInfo.cap) {
+      const over = active.filter(p => p.level > capInfo.cap);
+      if (over.length && rulesState.levelCap) missing.push(`Sobre el Level Cap (${capInfo.cap}): ${over.map(p => `${p.name} Nv.${p.level}`).join(', ')}.`);
+    }
+    const hasTank = active.some(p => classify(p).some(r => r.includes('Tank') || r.includes('Wall')));
+    if (!hasTank) missing.push('No hay un Tank/Wall claro en el equipo activo.');
+
+    const roleLines = active.map(p => {
+      const j = getRoleJustification(p);
+      return `<li><b>${esc(p.nickname ? `${p.nickname} (${p.name})` : p.name)}</b> (Nv.${p.level}) → <b>${esc(j.roles.join(', '))}</b>: ${esc(j.text)}</li>`;
+    }).join('');
+
+    const recs = [];
+    if (uncovered.includes('grass') || sharedWeak.some(s => s.startsWith('Planta'))) {
+      recs.push('Sumar cobertura Fuego, Volador, Bicho o Veneno (verificando disponibilidad real en tu edición) para frenar tipos Planta.');
+    }
+    if (uncovered.includes('electric') || sharedWeak.some(s => s.startsWith('Eléctrico'))) {
+      recs.push('Apoyarte en un tipo Tierra o inmunidad eléctrica (ej. Pararrayos/Absorbe Elec.) para castigar ataques Eléctricos.');
+    }
+    const noMoves = active.filter(p => !p.moves || !p.moves.length);
+    if (noMoves.length) recs.push(`Completar movimientos equipados en ${noMoves.map(p=>p.name).join(', ')} para evaluar cobertura real y categoría Gen ${gen}.`);
+    if (box.length) recs.push(`Alternativas vivas en Caja (no en equipo actual): ${box.slice(0,3).map(p=>`${p.name} (Nv.${p.level||1})`).join(', ')}.`);
+    if (!recs.length) recs.push('Mantener rotación por cruce y verificar precisión/PP antes del próximo combate.');
+
+    const leaderCounters = leader ? leader.team.map(r => `${r.p} (Nv.${r.lv})`).join(', ') : '';
+    const conclusion = `Evaluación (${gObj.name}, Gen ${gen}): ${sharedWeak.length ? 'el equipo es viable pero exige control estricto de cambios por debilidades compartidas' : 'estructura defensiva relativamente sana'}. Próximo objetivo: <b>${esc(leader?.name || 'Gimnasio')}</b> (Cap Nv.${capInfo.cap || leader?.cap || '—'}) · Rivales: ${esc(leaderCounters)}.`;
+
+    el.innerHTML = `
+      <div class="coach-grid">
+        <div class="coach-box good"><h4>A. Lo que funciona bien</h4><ul class="coach-list">${good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div class="coach-box ${missing.length ? 'warn' : 'good'}"><h4>B. Lo que le falta y amenazas</h4><ul class="coach-list">${missing.length ? missing.map(x=>`<li>${esc(x)}</li>`).join('') : '<li>Sin carencias críticas detectadas con los datos actuales.</li>'}</ul></div>
+      </div>
+      <div class="coach-box" style="margin-top:12px"><h4>C. Pokémon que cumplen cada función</h4><ul class="coach-list">${roleLines}</ul></div>
+      <div class="coach-grid" style="margin-top:12px">
+        <div class="coach-box"><h4>D. Recomendaciones concretas</h4><ul class="coach-list">${recs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div class="coach-box"><h4>E. Conclusión y preparación</h4><p style="margin:0;font-size:13px">${conclusion}</p><div class="muted" style="font-size:11.5px;margin-top:6px">Nota: guardado y rotación dependen de tus reglas Nuzlocke. Cementerio excluido.</div></div>
+      </div>
+    `;
+  }
+
   function analyzeTeam() {
     const summaryEl = $('teamSummary');
     const extraEl = $('teamExtra');
@@ -1380,6 +1510,7 @@ document.addEventListener('DOMContentLoaded', () => {
       summaryEl.textContent = 'Agregá Pokémon activos para empezar el análisis (los fallecidos se excluyen automáticamente).';
       extraEl.innerHTML = '';
       covEl.innerHTML = '';
+      renderCoachReport();
       return;
     }
 
@@ -1435,6 +1566,7 @@ document.addEventListener('DOMContentLoaded', () => {
         boxHtml('💪 Resistencias activas (<1×)', resList, 'Sin resistencias registradas.');
     }
 
+    renderCoachReport();
     covEl.innerHTML = activeTypes.map(atk => {
       const weakList = [];
       let res = 0, imm = 0;
@@ -1905,8 +2037,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderTeam(refreshLeader = true) {
-    const capInfo = getSelectedLeaderCap();
-    if ($('levelCapBanner') && capInfo) $('levelCapBanner').innerHTML = `<b>Level Cap:</b> <b>${esc(capInfo.name)}</b> (${esc(capInfo.gameName)}) · Cap <b>Nv.${capInfo.cap}</b>.`;
+    const capInfo = getEffectiveLevelCap();
+    if ($('levelCapBanner') && capInfo.cap) $('levelCapBanner').innerHTML = `<b>Level Cap:</b> <b>${esc(capInfo.source)}</b> · Cap <b>Nv.${capInfo.cap}</b>.`;
     $('teamSlots').innerHTML = Array.from({length:6}, (_, i) => {
       const p = team[i];
       if (!p) return `<div class="slot"><span class="muted">＋ Espacio ${i+1} vacío</span><button class="small" data-add-slot="1">Agregar Pokémon</button></div>`;
@@ -1999,7 +2131,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('addBox').addEventListener('click', () => { if (!current) return; box.push({ name:current.name.replace(/-/g,' '), nickname:'', types:current.types.sort((a,b)=>a.slot-b.slot).map(x=>x.type.name), level:5, ability:current.abilities[0]?.ability.name.replace(/-/g,' ')||'', item:'', moves:[], sprite:current.sprites.front_default||'', stats:current.stats, fainted:false }); saveTeam(); renderTeam(); notify(`${current.name} enviado a Caja.`,'ok'); });
 
   $('exportRunBtn').addEventListener('click', () => {
-    const payload = { app:'Pokemalos', version:'1.3', exportedAt:new Date().toISOString(), nuzlocke:$('nuzlockeToggle').checked, rules:rulesState, game:$('gameSelect')?.value||'frlg', leader:$('leaderSelect')?.value||'', team, box, grave, routes:routesState, items:itemsState };
+    const payload = { app:'Pokemalos', version:'1.4', exportedAt:new Date().toISOString(), nuzlocke:$('nuzlockeToggle').checked, rules:rulesState, customLevelCap, game:$('gameSelect')?.value||'frlg', leader:$('leaderSelect')?.value||'', team, box, grave, routes:routesState, items:itemsState };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pokemalos-run-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href);
   });
@@ -2016,6 +2148,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data.routes && typeof data.routes === 'object') { routesState = data.routes; lsSet(STORE.routes, routesState); }
         if (data.items && typeof data.items === 'object') { itemsState = data.items; lsSet(STORE.items, itemsState); }
         if (data.rules && typeof data.rules === 'object') { rulesState = Object.assign({}, rulesState, data.rules); lsSet(STORE.rules, rulesState); syncNuzUI(); }
+        if (typeof data.customLevelCap === 'number') { customLevelCap = data.customLevelCap; lsSet(STORE_CUSTOM_CAP, customLevelCap); }
         saveTeam(); renderTeam(); renderRoutes(); renderKeyItems(); notify('Run importada.','ok');
       } catch { notify('JSON inválido.','err'); }
       e.target.value = '';
@@ -2028,6 +2161,22 @@ document.addEventListener('DOMContentLoaded', () => {
   $('openManualBtn').addEventListener('click', () => openModal(-1));
   $('clearCacheBtn').addEventListener('click', () => { [STORE.moves,STORE.abilities,STORE.evo].forEach(k => localStorage.removeItem(k)); notify('Caché limpiada.','ok'); });
   $('clearTeam').addEventListener('click', () => { team = []; saveTeam(); renderTeam(); });
+  if ($('customCapInput')) {
+    $('customCapInput').value = customLevelCap || '';
+    $('customCapInput').addEventListener('change', () => {
+      const v = parseInt($('customCapInput').value, 10);
+      customLevelCap = (v >= 1 && v <= 100) ? v : null;
+      lsSet(STORE_CUSTOM_CAP, customLevelCap);
+      renderTeam(false);
+    });
+  }
+  $('clearCustomCapBtn')?.addEventListener('click', () => {
+    customLevelCap = null;
+    lsSet(STORE_CUSTOM_CAP, null);
+    if ($('customCapInput')) $('customCapInput').value = '';
+    renderTeam(false);
+  });
+
   $('mFetchBtn').addEventListener('click', () => fetchIntoModal($('mSearch').value || $('mName').value));
   $('mSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fetchIntoModal($('mSearch').value); } });
   $('moveFilterSelect').addEventListener('change', updateMoveListSource);
