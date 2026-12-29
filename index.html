@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
+  <link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0d1117">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#0b1020">
@@ -2342,5 +2344,69 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 </script>
+<section id="pokemalos-extra-tools" class="card" style="margin-top:16px">
+  <h3>Velocidad, daño rápido y notas de run</h3>
+  <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+    <input id="my-speed" type="number" placeholder="Tu Velocidad (stat/base)">
+    <input id="foe-speed" type="number" placeholder="Vel. rival">
+    <select id="item-scarf">
+      <option value="1">Sin Pañuelo Elegido</option>
+      <option value="1.5">Con Pañuelo Elegido (1.5x)</option>
+    </select>
+    <input id="move-power" type="number" placeholder="Potencia del golpe">
+    <select id="stab-mult">
+      <option value="1">Sin STAB (1x)</option>
+      <option value="1.5">Con STAB (1.5x)</option>
+    </select>
+    <select id="eff-mult">
+      <option value="1">Neutro (1x)</option>
+      <option value="2">Eficaz (2x)</option>
+      <option value="4">Doble eficacia (4x)</option>
+      <option value="0.5">Poco eficaz (0.5x)</option>
+    </select>
+  </div>
+  <p id="speed-verdict" style="margin-top:10px;font-weight:600"></p>
+  <textarea id="run-notes" rows="3" placeholder="Notas de tu run (ej: llevar Baya Atania, cuidado con Explosión)..." style="width:100%;margin-top:8px"></textarea>
+</section>
+
+<script>
+(function initPokemalosExtras() {
+  const notesEl = document.getElementById('run-notes');
+  const verdictEl = document.getElementById('speed-verdict');
+  const ids = ['my-speed', 'foe-speed', 'item-scarf', 'move-power', 'stab-mult', 'eff-mult'];
+
+  if (notesEl) {
+    notesEl.value = localStorage.getItem('pokemalos_notes_v1') || '';
+    notesEl.addEventListener('input', () => localStorage.setItem('pokemalos_notes_v1', notesEl.value));
+  }
+
+  function calc() {
+    if (!verdictEl) return;
+    const mySpd = (Number(document.getElementById('my-speed')?.value) || 0) * (Number(document.getElementById('item-scarf')?.value) || 1);
+    const foeSpd = Number(document.getElementById('foe-speed')?.value) || 0;
+    const pwr = Number(document.getElementById('move-power')?.value) || 0;
+    const mult = (Number(document.getElementById('stab-mult')?.value) || 1) * (Number(document.getElementById('eff-mult')?.value) || 1);
+    const score = Math.round(pwr * mult);
+
+    const turnTxt = mySpd === 0 && foeSpd === 0
+      ? 'Cargá velocidades para ver quién pega primero.'
+      : mySpd >= foeSpd
+        ? `Pegás primero (${mySpd} vs ${foeSpd}).`
+        : `Pega el rival (${foeSpd} vs ${mySpd}).`;
+
+    verdictEl.textContent = `${turnTxt} Índice de golpe: ${score} (estimación orientativa, no reemplaza IVs/EVs).`;
+  }
+
+  ids.forEach(id => {
+    document.getElementById(id)?.addEventListener('input', calc);
+    document.getElementById(id)?.addEventListener('change', calc);
+  });
+  calc();
+})();
+</script>
+
+<footer style="text-align:center;padding:18px 12px;opacity:.8;font-size:.9rem">
+  Creada por Thiago Roa
+</footer>
 </body>
 </html>
