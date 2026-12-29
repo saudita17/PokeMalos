@@ -384,10 +384,6 @@ input:checked + .slider:before{transform:translateX(20px)}
 
       <div id="levelCapBanner" class="note" style="margin-bottom:12px"></div>
 
-      <div class="searchrow" style="margin-bottom:14px">
-        <input id="quickTeamSearch" list="pokemonNames" placeholder="Agregado rápido: escribí un Pokémon (ej.: swampert, gyarados, garchomp)…" autocomplete="off">
-        <button class="primary small" id="quickTeamBtn">Buscar y agregar</button>
-      </div>
 <div class="roster-picker">
   <div class="roster-head">
     <div>
@@ -2362,15 +2358,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   $('openManualBtn').addEventListener('click', () => openModal(-1));
-  $('quickTeamBtn').addEventListener('click', () => {
-    const v = $('quickTeamSearch').value.trim();
-    if (!v) return;
-    $('quickTeamSearch').value = '';
-    openModal(-1, v);
-  });
-  $('quickTeamSearch').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); $('quickTeamBtn').click(); }
-  });
+
   $('clearCacheBtn').addEventListener('click', () => {
     try {
       localStorage.removeItem(STORE.moves);
