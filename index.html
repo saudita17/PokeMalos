@@ -266,6 +266,76 @@
         <div class="ability"><b>🧩 Versátil</b><small>No encaja en una sola etiqueta extrema por sus números base; puede adaptarse a distintos roles según sus movimientos, habilidad y objeto.</small></div>
       </div>
     </div>
+
+    <div class="card">
+      <h2>Qué movimientos debe llevar cada rol</h2>
+      <p class="muted">En Nuzlocke y aventura, priorizá siempre <b>precisión (95–100%)</b> antes que potencia arriesgada.</p>
+      <div class="twocol">
+        <div class="ability">
+          <b>⚔️ Physical Sweeper</b>
+          <small>
+            • <b>2 ataques STAB físicos</b> de alta precisión (ej. Terremoto, Cascada, Garra Dragón, Demolición).<br>
+            • <b>1 cobertura</b> contra lo que resista tu STAB (ej. Avalancha, Colmillo Hielo, Puño Fuego).<br>
+            • <b>1 ataque de potenciación o prioridad</b> (ej. Danza Espada, Danza Dragón, Acua Jet, Velocidad Extrema).
+          </small>
+        </div>
+        <div class="ability">
+          <b>✨ Special Sweeper</b>
+          <small>
+            • <b>2 ataques STAB especiales</b> (ej. Surf, Rayo, Lanzallamas, Psíquico, Bola Sombra).<br>
+            • <b>1–2 coberturas</b> (ej. Rayo Hielo, Energibola, Esfera Aural) para no quedar trabado.<br>
+            • <b>Opcional (Setup):</b> Paz Mental o Maquinación si el Pokémon aguanta un golpe.
+          </small>
+        </div>
+        <div class="ability">
+          <b>💥 Wallbreaker</b>
+          <small>
+            • <b>Ataques de máxima potencia</b> para romper muros en 1 o 2 golpes (ej. A Bocajarro, Megacuerno, Sofoco, Envite Ígneo).<br>
+            • <b>Cobertura variada</b> física o especial para castigar al que entre a frenarlo.
+          </small>
+        </div>
+        <div class="ability">
+          <b>🧱 Tank / Wall (Físico o Especial)</b>
+          <small>
+            • <b>1 ataque de estado</b> (Tóxico, Fuego Fatuo o Onda Trueno).<br>
+            • <b>1 movimiento de curación o aguante</b> (Recuperación, Respiro, Descanso, Protección).<br>
+            • <b>1–2 ataques STAB</b> para no quedar pasivo ni permitir que el rival se potencie gratis.
+          </small>
+        </div>
+        <div class="ability">
+          <b>🤝 Support</b>
+          <small>
+            • <b>Pantallas:</b> Reflejo / Pantalla Luz para bajar el daño recibido.<br>
+            • <b>Control:</b> Onda Trueno, Tóxico, Mofa, Otra Vez o Drenadoras.<br>
+            • <b>Protección:</b> clave en combates dobles o para frenar turnos rivales (ej. Slaking).
+          </small>
+        </div>
+        <div class="ability">
+          <b>🔁 Pivot</b>
+          <small>
+            • <b>Movimiento de cambio con daño:</b> Ida y Vuelta, Voltiocambio o Viraje para traer al compañero ideal.<br>
+            • <b>1–2 ataques STAB/cobertura</b> + <b>1 utilidad</b> (Protección, Despejar o estado).
+          </small>
+        </div>
+        <div class="ability">
+          <b>⚡ Revenge Killer</b>
+          <small>
+            • <b>Prioridad obligatoria</b> (Golpe Bajo, Acua Jet, Ultrapuño, Canto Helado o Velocidad Extrema).<br>
+            • <b>STAB rápido + cobertura</b> para rematar rivales debilitados sin arriesgar otro golpe.
+          </small>
+        </div>
+        <div class="ability">
+          <b>🪨 Lead / Hazard Setter</b>
+          <small>
+            • <b>Trampas de entrada:</b> Trampa Rocas, Púas o Púas Tóxicas.<br>
+            • <b>Control de apertura:</b> Mofa (para evitar que el rival ponga trampas) o Ida y Vuelta / Explosión.
+          </small>
+        </div>
+      </div>
+      <div class="note warn" style="margin-top:10px">
+        <b>Regla de oro para los 4 espacios:</b> No repitas dos ataques del mismo tipo con distinta potencia (ej. Surf + Pistola Agua). Cada espacio tiene que cumplir una función distinta: <b>STAB + Cobertura + Setup/Estado/Utilidad</b>.
+      </div>
+    </div>
   </section>
 
   <!-- 3. ARMAR EQUIPO -->
@@ -1762,15 +1832,57 @@ document.addEventListener('DOMContentLoaded', () => {
     $('memberModal').classList.remove('hidden');
   }
 
-  function getDefenseProfile(types) {
-    const weak4 = [], weak2 = [], imm = [];
+  function getAbilityTypeModifier(atk, abilityText) {
+    const ab = String(abilityText || '').toLowerCase();
+    if (!ab) return { mult: 1, reason: '' };
+    if (atk === 'ground' && /levitaci[oó]n|levitate/.test(ab)) {
+      return { mult: 0, reason: 'Levitación' };
+    }
+    if (atk === 'water' && /absorbe agua|water absorb|colector|storm drain|piel seca|dry skin/.test(ab)) {
+      return { mult: 0, reason: 'habilidad de inmunidad a Agua' };
+    }
+    if (atk === 'fire' && /absorbe fuego|flash fire/.test(ab)) {
+      return { mult: 0, reason: 'Absorbe Fuego' };
+    }
+    if (atk === 'electric' && /absorbe elec|volt absorb|pararrayos|lightning rod|electromotor|motor drive/.test(ab)) {
+      return { mult: 0, reason: 'habilidad de inmunidad a Eléctrico' };
+    }
+    if (atk === 'grass' && /herb[ií]voro|sap sipper/.test(ab)) {
+      return { mult: 0, reason: 'Herbívoro' };
+    }
+    if ((atk === 'fire' || atk === 'ice') && / sebo |thick fat/.test(ab)) {
+      return { mult: 0.5, reason: 'Sebo' };
+    }
+    if (atk === 'fire' && /piel seca|dry skin/.test(ab)) {
+      return { mult: 1.25, reason: 'Piel Seca' };
+    }
+    return { mult: 1, reason: '' };
+  }
+
+  function effectiveDmgMult(atk, defTypes, defAbility = '') {
+    const base = dmgMult(atk, defTypes);
+    if (base === 0) return 0;
+    const mod = getAbilityTypeModifier(atk, defAbility);
+    return base * mod.mult;
+  }
+
+  function getDefenseProfile(types, abilityText = '') {
+    const weak4 = [], weak2 = [], imm = [], abilityNotes = [];
     typeList.forEach(atk => {
-      const m = dmgMult(atk, types);
-      if (m === 0) imm.push(typeEsNames[atk] || atk);
-      else if (m >= 4) weak4.push(typeEsNames[atk] || atk);
-      else if (m >= 2) weak2.push(typeEsNames[atk] || atk);
+      const m = effectiveDmgMult(atk, types, abilityText);
+      const mod = getAbilityTypeModifier(atk, abilityText);
+      if (m === 0) {
+        imm.push(typeEsNames[atk] || atk);
+        if (mod.mult === 0 && mod.reason) abilityNotes.push(`${typeEsNames[atk] || atk} 0× por ${mod.reason}`);
+      } else if (m >= 4) {
+        weak4.push(typeEsNames[atk] || atk);
+      } else if (m >= 2) {
+        weak2.push(typeEsNames[atk] || atk);
+      } else if (mod.mult < 1 && mod.reason) {
+        abilityNotes.push(`${typeEsNames[atk] || atk} reducido por ${mod.reason}`);
+      }
     });
-    return {weak4, weak2, imm};
+    return { weak4, weak2, imm, abilityNotes };
   }
 
   function findBestCounter(rival, active) {
@@ -1783,7 +1895,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for (const mv of p.moves || []) {
         const info = moveCacheObj[toPokeSlug(mv)];
         if (info && info.cls !== 'status') {
-          const mult = dmgMult(info.type, rival.t);
+          const mult = effectiveDmgMult(info.type, rival.t, rival.ab);
           if (mult >= 2) {
             const s = mult * 10 + ((p.types || []).includes(info.type) ? 3 : 0);
             if (s > score) {
@@ -1796,7 +1908,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (!moveLabel) {
         for (const pt of p.types || []) {
-          const mult = dmgMult(pt, rival.t);
+          const mult = effectiveDmgMult(pt, rival.t, rival.ab);
           if (mult >= 2 && mult * 8 > score) {
             score = mult * 8;
             moveLabel = `ataque de tipo ${typeEsNames[pt] || pt} (${mult}×)`;
@@ -1805,16 +1917,18 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
       }
-      const rivalHitsMe = rival.t.some(rt => dmgMult(rt, p.types || []) >= 2);
-      const finalScore = score - (rivalHitsMe ? 7 : 0);
+      const rivalHitsMe = (rival.t || []).some(rt => effectiveDmgMult(rt, p.types || [], p.ability) >= 2);
+      const finalScore = score - (rivalHitsMe ? 14 : 0);
       if (!best || finalScore > best.score) best = {p, moveLabel, splitTag, rivalHitsMe, score:finalScore};
     }
     if (!best || !best.moveLabel) {
       return {risky:true, html:'Sin ventaja directa clara: usá tu <b>Tank</b> más resistente o un ataque neutral preciso.'};
     }
+    const rProf = getDefenseProfile(rival.t, rival.ab);
+    const abNote = rProf.abilityNotes.length ? ` (${rProf.abilityNotes.join(', ')})` : '';
     return {
       risky:best.rivalHitsMe,
-      html:`<b>Usá a ${esc(best.p.name)}</b> con <b>${esc(best.moveLabel)}</b>${esc(best.splitTag)}.${best.rivalHitsMe ? ' ⚠️ Ojo: el rival también te pega fuerte.' : ' Ventaja limpia.'}`
+      html:`<b>Usá a ${esc(best.p.name)}</b> con <b>${esc(best.moveLabel)}</b>${esc(best.splitTag)}${esc(abNote)}.${best.rivalHitsMe ? ' ⚠️ Ojo: el rival también te pega fuerte.' : ' Ventaja limpia.'}`
     };
   }
 
@@ -1874,7 +1988,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div class="leader-grid">
         ${l.team.map((p, idx) => {
-          const prof = getDefenseProfile(p.t);
+          const prof = getDefenseProfile(p.t, p.ab);
           const counter = findBestCounter(p, active);
           const slug = toPokeSlug(p.p);
           const pokeId = DATA.pokemonIds[slug] || 0;
