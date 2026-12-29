@@ -1,0 +1,2460 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0b1020">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Pokemalos v1.5 · Entrenador Estratégico Pokémon</title>
+  <style>
+  :root{
+    --bg:#0b1020;--panel:#141c2f;--panel2:#1b2740;--line:#2b3853;
+    --text:#eef3ff;--muted:#9ba9c4;--accent:#7c9cff;--green:#54d6a0;
+    --red:#ff7888;--gold:#ffd166;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 20% 0%,#1b2b4b 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+  header{position:sticky;top:0;z-index:20;background:#0b1020f2;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1180px;margin:auto;padding:14px 18px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.08em;font-size:19px}
+  .ball{width:32px;height:32px;border-radius:50%;background:linear-gradient(#ff6475 0 46%,#202b42 46% 54%,#f4f6ff 54%);border:3px solid #dbe4ff;position:relative;flex-shrink:0}
+  .ball:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;border:3px solid #202b42;left:8.5px;top:8.5px}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  button,.tab{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:11px;cursor:pointer;font-weight:650;font-size:14px;transition:.15s}
+  button:hover,.tab:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#081126;border-color:transparent}
+  button.danger{background:#3a1f28;border-color:#74364a;color:#ffb4c2}
+  button.success{background:#183a30;border-color:#2f6b57;color:#b8f5dc}
+  button.small{padding:6px 10px;font-size:12px;border-radius:8px}
+  main{max-width:1180px;margin:auto;padding:22px 18px 60px}
+  .error-banner{background:#3b1922;border:1px solid var(--red);color:#ffd1d8;padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .hero{margin:8px 0 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .eyebrow{color:var(--green);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .hero h1{font-size:clamp(26px,4.5vw,40px);line-height:1.08;margin:6px 0}
+  .muted{color:var(--muted)}
+  .nuz-bar{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:9px 14px;border-radius:12px;font-size:13px;font-weight:700;flex-wrap:wrap}
+  .switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;cursor:pointer;inset:0;background:#2a3752;border-radius:24px;transition:.2s}
+  .slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#eef3ff;border-radius:50%;transition:.2s}
+  input:checked + .slider{background:var(--green)}
+  input:checked + .slider:before{transform:translateX(20px)}
+  .card{background:linear-gradient(145deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;margin-bottom:18px}
+  .card h2,.card h3{margin:0 0 10px}
+  .searchrow{display:flex;gap:8px}
+  .searchrow input,.field{width:100%;min-width:0;background:#0b1324;border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--text);font:inherit;outline:none}
+  .searchrow input:focus,.field:focus{border-color:var(--accent)}
+  .field option{background:#10192b;color:var(--text)}
+  .suggestions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .chip{font-size:12px;padding:5px 10px;border-radius:99px;background:#24314b;color:#cbd7f2;border:1px solid #344463;cursor:pointer}
+  .chip:hover{border-color:var(--accent);color:#fff}
+  .pokemon-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .sprite{width:132px;height:132px;object-fit:contain;background:#0c1425;border-radius:18px;border:1px solid var(--line);flex-shrink:0}
+  .poke-name{font-size:26px;font-weight:850;text-transform:capitalize;margin:0}
+  .dex{color:var(--muted);font-size:13px}
+  .types,.roles{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .type,.role{padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;text-transform:capitalize;color:#0b1020;background:#cbd5e1;border:none;display:inline-flex;align-items:center;gap:4px}
+  .type svg{width:13px;height:13px;flex-shrink:0}
+  .role{background:#263956;color:#dce8ff;border:1px solid #40577e;cursor:pointer;transition:.15s}
+  .role:hover{border-color:var(--accent);background:#30486d}
+  .stat{display:grid;grid-template-columns:90px 1fr 38px;gap:9px;align-items:center;margin:9px 0;font-size:13px}
+  .bar{height:8px;background:#27334b;border-radius:9px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6f9cff,#54d6a0)}
+  .section{margin-top:18px}
+  .section h3{font-size:15px}
+  .ability,.info-box{padding:12px 14px;background:#10192b;border:1px solid #273651;border-radius:12px;margin:8px 0}
+  .ability b,.info-box b{display:block;margin-bottom:4px}
+  .ab-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:12.5px}
+  .ab-pill{padding:7px 9px;border-radius:9px;background:#0b1324;border:1px solid #22324c}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .threecol{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .note{padding:12px 14px;border-radius:12px;background:#1a2b37;border:1px solid #285448;color:#c9f6e4;font-size:13.5px}
+  .warn{background:#30251d;border-color:#665033;color:#ffe2ad}
+  .bad{background:#361e26;border-color:#743448;color:#ffc1cc}
+  .teamgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .slot{min-height:145px;border:1px dashed #455574;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;background:#10182a}
+  .slot.filled{border-style:solid;border-color:#33466b}
+  .slot.fainted{opacity:.68;border-color:#743448;background:#1b1218}
+  .slot-top{display:flex;align-items:center;gap:10px}
+  .slot img{width:56px;height:56px;object-fit:contain;background:#0b1324;border-radius:10px;flex-shrink:0}
+  .slot-init{width:56px;height:56px;border-radius:10px;background:#1b2740;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--muted);flex-shrink:0}
+  .slot-meta{font-size:12px;color:var(--muted);margin-top:6px}
+  .slot-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .coverage{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .cov{background:#10192b;border:1px solid #293954;border-radius:10px;padding:8px 6px;text-align:center;font-size:12px}
+  .cov b{display:block;font-size:14px;margin:2px 0}
+  .cov.weak-hi{border-color:var(--red);background:#2f1922}
+  .cov.weak{border-color:#8d5a46;background:#2b211b}
+  .cov.resist{border-color:#2f6b57;background:#152a25}
+  .pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .check-item{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;background:#10192b;border:1px solid #273651;border-radius:10px;margin:7px 0;font-size:13.5px;cursor:pointer}
+  .check-item input{margin-top:3px;accent-color:var(--green)}
+  .type-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 16px}
+  .type-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:#0d1526;color:var(--text);cursor:pointer;font-size:12px;font-weight:700;text-transform:capitalize;transition:.15s}
+  .type-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .type-btn.active{border-color:#fff;box-shadow:0 0 0 2px rgba(124,156,255,.45)}
+  .type-btn-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#0b1020}
+  .type-btn-icon svg{width:19px;height:19px}
+  .type-hero{display:flex;align-items:center;gap:18px;padding:16px;border-radius:16px;background:#0d1526;border:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+  .type-emblem{width:84px;height:84px;border-radius:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 10px 26px #0006;color:#0b1020}
+  .type-emblem svg{width:46px;height:46px}
+  .type-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .leader-header{display:flex;align-items:center;gap:16px;padding:14px;border-radius:14px;background:#0d1526;border:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+  .trainer-img{width:84px;height:84px;object-fit:contain;background:#141c2f;border:1px solid var(--line);border-radius:14px;flex-shrink:0;image-rendering:pixelated}
+  .leader-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px;margin-top:10px}
+  .leader-poke{background:#0d1526;border:1px solid #2b3a59;border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:5px}
+  .lp-top{display:flex;align-items:center;gap:10px}
+  .lp-sprite{width:62px;height:62px;object-fit:contain;background:#141c2f;border-radius:10px;border:1px solid #25344f;flex-shrink:0}
+  .lp-fallback{width:62px;height:62px;border-radius:10px;background:#18233a;border:1px solid #2d3f63;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--muted);flex-shrink:0}
+  .lp-weak{font-size:11.5px;color:#cbd7f2;background:#121d33;padding:5px 8px;border-radius:8px;border:1px solid #243452}
+  .lp-advice{font-size:12px;color:#c9f6e4;background:#132622;padding:6px 8px;border-radius:8px;border:1px solid #245045}
+  .lp-advice.warn-box{color:#ffe2ad;background:#2b2116;border-color:#61492a}
+  .matchup-step{padding:9px 11px;background:#0d1526;border:1px solid #263450;border-radius:10px;margin:6px 0;font-size:13px}
+  .prep-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .limit-box{font-size:12.5px;color:#ffe2ad;background:#282015;border:1px solid #5e4728;padding:10px 12px;border-radius:11px;margin-top:10px}
+  .route-row{display:grid;grid-template-columns:1.15fr 1.15fr .85fr auto auto;gap:8px;align-items:center}
+  .route-row.is-dupe{border-color:#ffd166;background:#1e1912}
+  .route-dupe-badge{grid-column:1/-1;font-size:11.5px;color:#ffe2ad;margin-top:-2px}
+  .hidden{display:none!important}
+  .status{padding:8px 2px;color:var(--muted);font-size:13px}
+  .footer{text-align:center;color:#7786a3;font-size:12px;margin-top:30px}
+  .modal-bg{position:fixed;inset:0;background:#050814cc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+  .modal-preview{display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;background:#0d1526;border:1px solid var(--line);margin:10px 0 12px;flex-wrap:wrap}
+  .modal-preview img{width:70px;height:70px;object-fit:contain;background:#141c2f;border-radius:10px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form-grid label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .move-meta{font-size:11px;color:var(--muted);margin-top:4px;min-height:16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .toast{position:fixed;bottom:20px;right:20px;z-index:100;background:#1b2740;border:1px solid var(--accent);color:var(--text);padding:11px 16px;border-radius:12px;box-shadow:0 12px 30px #0008;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s;max-width:90vw}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .toast.err{border-color:var(--red);background:#331a23}
+  .toast.ok{border-color:var(--green);background:#152c26}
+  .coach-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  .coach-box{background:#0d1526;border:1px solid #2b3a59;border-radius:13px;padding:13px}
+  .coach-box.good{border-color:#2f6b57;background:#10221e}
+  .coach-box.warn{border-color:#7d5b2d;background:#241c12}
+  .coach-box h4{margin:0 0 6px;font-size:14px}
+  .coach-list{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+  .coach-list li{margin-bottom:5px}
+  @media(max-width:900px){
+    .twocol,.threecol,.prep-grid,.ab-meta,.coach-grid{grid-template-columns:1fr}
+    .coverage{grid-template-columns:repeat(3,1fr)}
+    .teamgrid{grid-template-columns:repeat(2,1fr)}
+    .type-grid{grid-template-columns:repeat(3,1fr)}
+    .route-row{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:540px){
+    .teamgrid,.form-grid,.route-row{grid-template-columns:1fr}
+    .coverage{grid-template-columns:repeat(2,1fr)}
+    .searchrow{flex-direction:column}
+    .type-grid{grid-template-columns:repeat(3,1fr)}
+    .wrap{padding:12px}
+    main{padding:16px 12px 48px}
+  }
+  .roster-picker{background:#0d1526;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+  .roster-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .roster-controls{display:grid;grid-template-columns:1fr 220px;gap:10px;margin-bottom:12px}
+  .search-clear-wrap{position:relative;display:flex;align-items:center}
+  .search-clear-wrap input{width:100%;padding-right:36px}
+  .clear-x{position:absolute;right:8px;background:transparent;border:none;color:var(--muted);padding:4px 7px;cursor:pointer}
+  .roster-scroll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:430px;overflow-y:auto;padding-right:4px}
+  .poke-pick-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .poke-pick-top{display:flex;align-items:center;gap:10px}
+  .poke-pick-top img{width:54px;height:54px;object-fit:contain;background:#0b1324;border-radius:10px;flex-shrink:0}
+  .role-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .role-pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:#22324f;color:#dce8ff;border:1px solid #3a527a}
+  .fav-star{margin-left:auto;background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 7px;color:var(--gold);cursor:pointer}
+  .fav-star.active{background:#2d2614;border-color:var(--gold)}
+  @media(max-width:900px){.roster-scroll{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.roster-controls{grid-template-columns:1fr}.roster-scroll{grid-template-columns:1fr}}
+
+  .v-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:750;padding:2px 8px;border-radius:99px;border:1px solid transparent;vertical-align:middle}
+  .v-verified{background:#152c26;border-color:#2f6b57;color:#9ff0d0}
+  .v-partial{background:#30251d;border-color:#7d5b2d;color:#ffe2ad}
+  .v-pending{background:#2d1f2e;border-color:#6e4370;color:#ecc4f0}
+  .route-detail-meta{grid-column:1/-1;font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}
+  .route-pool-chip{font-size:11px;padding:2px 7px;border-radius:99px;background:#152036;border:1px solid #2b3c5e;color:#cbd7f2}
+  .calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:8px}
+  .calc-result-box{background:#0b1324;border:1px solid #33466b;border-radius:12px;padding:12px;margin-top:10px;font-size:13px}
+  .role-multi-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .role-filter-btn{font-size:11.5px;padding:4px 9px;border-radius:99px;background:#162238;border:1px solid #2f4368;color:#cbd7f2;cursor:pointer}
+  .role-filter-btn.active{background:var(--accent);color:#081126;border-color:transparent;font-weight:750}
+  .coach-section-title{font-size:13px;font-weight:800;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand"><span class="ball"></span> POKEMALOS <span style="font-size:11px;color:var(--green);letter-spacing:0">v1.5</span></div>
+    <nav>
+      <button class="tab primary" data-tab="dex">Pokédex</button>
+      <button class="tab" data-tab="roles">Roles</button>
+      <button class="tab" data-tab="builder">Armar equipo</button>
+      <button class="tab" data-tab="types">Tipos</button>
+      <button class="tab" data-tab="team">Mi equipo</button>
+      <button class="tab" data-tab="routes">Rutas</button>
+      <button class="tab" data-tab="battles">Combates</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div id="errorBanner" class="error-banner hidden">
+    <span id="errorBannerText">Ocurrió un error inesperado.</span>
+    <button type="button" class="small danger" id="closeErrorBanner">Cerrar</button>
+  </div>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Aventura · Nuzlocke · Competitivo · Multigeneración</div>
+      <h1>Entrenador estratégico para tu equipo.</h1>
+      <div class="muted">Analizá roles, habilidades, núcleos de pivoteo, cobertura y preparate para cada gimnasio y Liga Pokémon según tu generación.</div>
+    </div>
+    <div class="nuz-bar">
+      <span>Modo Nuzlocke</span>
+      <label class="switch"><input type="checkbox" id="nuzlockeToggle"><span class="slider"></span></label>
+      <span id="nuzStatus" class="muted" style="font-size:12px">OFF</span>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;cursor:pointer"><input type="checkbox" id="ruleDupes" checked> Dupes</label>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;cursor:pointer"><input type="checkbox" id="ruleShiny" checked> Shiny</label>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;cursor:pointer"><input type="checkbox" id="ruleLevelCap" checked> Cap</label>
+    </div>
+  </section>
+
+  <!-- 1. POKÉDEX -->
+  <section id="dexView">
+    <div class="card">
+      <h2>Buscar Pokémon</h2>
+      <div class="searchrow">
+        <input id="search" list="pokemonNames" placeholder="Ej.: garchomp, gyarados, swampert, dustox, snorlax…" autocomplete="off">
+        <button class="primary" id="searchBtn">Buscar</button>
+      </div>
+      <div class="suggestions">
+        <span class="chip" data-pick="garchomp">garchomp</span>
+        <span class="chip" data-pick="gyarados">gyarados</span>
+        <span class="chip" data-pick="swampert">swampert</span>
+        <span class="chip" data-pick="snorlax">snorlax</span>
+        <span class="chip" data-pick="dustox">dustox</span>
+        <span class="chip" data-pick="dugtrio">dugtrio</span>
+      </div>
+      <div id="status" class="status">Conectando con la PokéAPI…</div>
+      <div id="pokemonPanel" class="hidden">
+        <div class="pokemon-head">
+          <img id="sprite" class="sprite" alt="">
+          <div style="flex:1;min-width:220px">
+            <div class="dex" id="dex"></div>
+            <h2 class="poke-name" id="name"></h2>
+            <div class="types" id="types"></div>
+            <div class="roles" id="roles"></div>
+            <div class="muted" style="font-size:11.5px;margin-top:4px">Tocá cualquier etiqueta de rol para ver su explicación en la pestaña Roles.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <button class="primary small" id="addTeam">＋ Agregar al equipo</button>
+              <button class="small" id="addBox">＋ Enviar a Caja</button>
+            </div>
+          </div>
+        </div>
+        <div class="section"><h3>Estadísticas base</h3><div id="stats"></div><div class="muted" id="bst" style="font-size:13px"></div></div>
+        <div class="section"><h3>Habilidades explicadas (normales y ocultas)</h3><div id="abilities"></div></div>
+        <div class="section"><h3>Lectura estratégica y compresión de roles</h3><div id="explain" class="note"></div></div>
+        <div class="section"><h3>Set competitivo orientativo (no verificado como oficial)</h3><div id="setBuilder"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ROLES -->
+  <section id="rolesView" class="hidden">
+    <div class="card">
+      <h2>Resumen rápido de lectura</h2>
+      <div class="threecol">
+        <div class="ability"><b>⚔️ Sweeper / Special Sweeper</b><small>Buena Velocidad + Ataque o At. Esp. No siempre entra seguro: aprovecha oportunidades para cerrar combates y limitar turnos de exposición.</small></div>
+        <div class="ability"><b>🧱 Tank / Wall</b><small>PS y defensas sólidas para recibir golpes, estabilizar la partida y servir de pivote defensivo.</small></div>
+        <div class="ability"><b>🤝 Support / Pivot</b><small>Estados, pantallas, hazards, bajadas de ataque (Intimidación) o cambios seguros con inmunidades.</small></div>
+      </div>
+      <div class="note warn" style="margin-top:10px">No descartes un Pokémon solo por su naturaleza: en la mayoría de Nuzlockes un buen tipo, habilidad o movepool pesa mucho más que IVs/EVs. El tipo <b>Normal</b> tiene una sola debilidad (Lucha), inmunidad a Fantasma y <b>ninguna resistencia defensiva</b>; su cobertura ofensiva no es buena por ser Normal, sino por su movepool.</div>
+    </div>
+
+    <div class="card">
+      <h2>Glosario completo de Roles</h2>
+      <p class="muted">Cada etiqueta que usa el analizador de <b>Pokemalos</b> está explicada acá abajo (siempre condicionada a stats, habilidad, generación y movepool).</p>
+      <div class="twocol">
+        <div class="ability"><b>⚔️ Physical Sweeper</b><small>Atacante físico rápido. Busca debilitar rivales antes de que respondan. <i>Stats clave:</i> Ataque y Velocidad. <i>Ejemplos:</i> Garchomp, Gyarados, Dugtrio.</small></div>
+        <div class="ability"><b>✨ Special Sweeper</b><small>Atacante especial rápido; ignora Intimidación y aprovecha baja Def. Esp. rival. <i>Stats clave:</i> At. Esp. y Velocidad. <i>Ejemplos:</i> Alakazam, Gengar, Starmie.</small></div>
+        <div class="ability"><b>📈 Setup Sweeper</b><small>Usa un movimiento para potenciarse (Danza Dragón, Danza Espada, Paz Mental, Maquinación) ante un rival pasivo y luego intenta barrer.</small></div>
+        <div class="ability"><b>💥 Wallbreaker</b><small>Prioriza potencia bruta para abrir huecos en muros defensivos. No necesita sacrificar velocidad obligatoriamente (puede ser rápido o lento). <i>Ejemplos:</i> Heracross, Machamp, Lucario.</small></div>
+        <div class="ability"><b>🧱 Tank (Tanque)</b><small>Combina aguante con capacidad ofensiva útil. Puede especializarse en defensa física, especial o mixta según su generación. <i>Ejemplos:</i> Snorlax, Swampert, Lapras.</small></div>
+        <div class="ability"><b>🛡️ Physical Wall</b><small>Muro especializado en frenar atacantes físicos gracias a Defensa y PS. <i>Ejemplos:</i> Skarmory, Cloyster.</small></div>
+        <div class="ability"><b>🔮 Special Wall</b><small>Muro especializado en frenar atacantes especiales con Def. Esp. y PS. <i>Ejemplos:</i> Blissey, Tentacruel, Milotic.</small></div>
+        <div class="ability"><b>🤝 Support (Apoyo)</b><small>Aporta funciones de apoyo (pantallas, estados, curación, Protección o control de stats). No necesita reunirlas todas a la vez.</small></div>
+        <div class="ability"><b>🔁 Pivot</b><small>Entra ante ataques resistidos o inmunes o usa Ida y Vuelta / Voltiocambio para traer al compañero ideal.</small></div>
+        <div class="ability"><b>⚡ Revenge Killer</b><small>Remata amenazas debilitadas mediante <b>velocidad superior</b> (natural o con Pañuelo Elegido) y/o <b>ataques de prioridad</b> (Acua Jet, Velocidad Extrema, Golpe Bajo). No es obligatorio que tenga prioridad.</small></div>
+        <div class="ability"><b>🪨 Lead / Hazard Setter</b><small>Abre el combate colocando Trampa Rocas, Púas o Púas Tóxicas (en aventura/Nuzlocke casual no es obligatorio).</small></div>
+        <div class="ability"><b>🧹 Hazard Remover</b><small>Limpia entradas peligrosas con Giro Rápido o Despejar cuando el equipo o la generación lo requieren.</small></div>
+        <div class="ability"><b>🗡️ Stallbreaker</b><small>Presiona muros y usuarios de recuperación con Mofa, Tóxico, Truco o daño sostenido.</small></div>
+        <div class="ability"><b>🎯 Tech Pokémon</b><small>Herramienta puntual para un jefe difícil. <i>Ejemplo:</i> <span id="exTech">Dustox con Protección contra el Slaking de Norman (Esmeralda).</span></small></div>
+        <div class="ability"><b>🧩 Versátil</b><small>No encaja en una sola etiqueta extrema; se adapta según movimientos, habilidad, objeto y generación.</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Criterios orientativos de movimientos por rol</h2>
+      <p class="muted">No hay estructuras rígidas obligatorias: los 4 espacios dependen del Pokémon, la generación (ej. categoría física/especial pre-Gen 4) y la estrategia.</p>
+      <div class="twocol">
+        <div class="ability"><b>⚔️ Physical Sweeper</b><small>Suele llevar STAB físico fiable y cobertura contra sus frenos; setup o prioridad son opcionales según el caso.</small></div>
+        <div class="ability"><b>✨ Special Sweeper</b><small>Suele priorizar STAB especial preciso y cobertura complementaria; setup solo si aguanta el turno.</small></div>
+        <div class="ability"><b>💥 Wallbreaker</b><small>Ataques de alta potencia y cobertura variada para abrir huecos en defensivos.</small></div>
+        <div class="ability"><b>🧱 Tank / Wall</b><small>Combina aguante (recuperación/estado/protección) con al menos un ataque útil para no quedar pasivo.</small></div>
+        <div class="ability"><b>🤝 Support</b><small>Pantallas, control de estado, Mofa, Otra Vez o Protección según formato y edición.</small></div>
+        <div class="ability"><b>🔁 Pivot</b><small>Movimientos de cambio seguro o inmunidades defensivas + utilidad.</small></div>
+        <div class="ability"><b>⚡ Revenge Killer</b><small>Velocidad alta o prioridad + cobertura para rematar sin regalar turnos.</small></div>
+        <div class="ability"><b>🪨 Lead / Hazard Setter &amp; Remover</b><small>Trampas o limpieza de campo cuando la partida o el formato lo justifican.</small></div>
+      </div>
+      <div class="note warn" style="margin-top:10px"><b>Regla práctica:</b> Evitá duplicar dos ataques del mismo tipo con la misma función si perdés cobertura; priorizá precisión cuando un fallo cuesta un Pokémon.</div>
+    </div>
+  </section>
+
+  <!-- 3. ARMAR EQUIPO -->
+  <section id="builderView" class="hidden">
+    <div class="card">
+      <h2>Cómo armar un equipo Pokémon (Aventura, Nuzlocke y Competitivo)</h2>
+      <p class="muted">Guía integrada con los principios de <b>Nuzlocke University</b>, <b>FlygonHG</b> y <b>Pink Vanillish</b>.</p>
+
+      <div class="pill-row">
+        <button class="primary small" id="modeResearch">Modo: Investigando combates</button>
+        <button class="small" id="modeBlind">Modo: A ciegas (Blind)</button>
+      </div>
+      <div id="styleAdvice" class="note">
+        <b>Jugando con información:</b> Revisá de antemano equipos de líderes, movimientos sorpresa, rutas y MTs antes de cada pelea difícil. Armá tu caja buscando respuestas puntuales (<b>Tech Pokémon</b>) para cada jefe.
+      </div>
+
+      <div class="section">
+        <h3>1. Triángulos de tipos y Núcleos de Pivoteo (Pivot Cores)</h3>
+        <div class="twocol">
+          <div class="info-box"><b>🔺 Triángulos base</b><small>Empezá con un núcleo sólido: <b>Fuego–Agua–Planta</b> o <b>Lucha–Siniestro–Psíquico</b>. El núcleo <b>Acero–Hada–Dragón</b> solo existe desde la <b>6.ª generación</b>. Sumá cobertura complementaria según tu edición.</small></div>
+          <div class="info-box"><b>🔁 Núcleo Gyarados + Swampert</b><small><b>Gyarados</b> (Agua/Volador, Intimidación) es <b>inmune a Tierra</b> y <b>Swampert</b> (Agua/Tierra) es <b>inmune a Eléctrico</b>. Se cubren esas inmunidades, pero <b>Swampert mantiene debilidad 4× a Planta</b> y Gyarados 4× a Eléctrico (Gen 3/4).</small></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>2. Proporciones de roles (orientativas)</h3>
+        <div class="twocol">
+          <div class="info-box"><b>⚖️ Equilibrado (orientativo)</b><small>Combiná atacantes, aguante y apoyo según el juego. En aventura casual no necesitás obligatoriamente Hazard Setter ni Pivot.</small></div>
+          <div class="info-box"><b>🚀 Ofensivo (orientativo)</b><small>Útil cuando podés presionar sin regalar turnos, evaluando siempre precisión y cobertura real.</small></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>3. Redundancia, Compresión de Roles y Rotación de caja</h3>
+        <div class="threecol">
+          <div class="info-box"><b>🛡️ Redundancia (Plan B)</b><small>Repetir un tipo útil no siempre es malo en Nuzlocke si evita que una baja rompa tu plan.</small></div>
+          <div class="info-box"><b>🧩 Compresión de Roles</b><small>Priorizá Pokémon que cumplan varias funciones según su generación y movepool.</small></div>
+          <div class="info-box"><b>📦 Rotá la caja y sacrificios</b><small>Adaptá los 6 slots al rival; evitá sacrificios innecesarios.</small></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>4. Los mandamientos para sobrevivir en Nuzlocke</h3>
+        <div class="twocol">
+          <div class="info-box"><b>📈 Niveles / Level Caps</b><small>Respetá el límite del as del gimnasio; no recomiendes subir por encima del cap.</small></div>
+          <div class="info-box"><b>🎲 Play Around the Crit (RNG)</b><small>Evaluá el peligro real de cambiar frente a las alternativas disponibles; no cambies a ciegas ante cualquier posibilidad de crítico.</small></div>
+          <div class="info-box"><b>⚡ Ritmo y exposición</b><small>Cerrar rápido reduce turnos de exposición, pero no garantiza evitar críticos, estados o ataques de prioridad.</small></div>
+          <div class="info-box"><b>🗺️ Encounter Routing (Dupes Clause)</b><small>Verificá juego, edición y probabilidades; una cláusula no garantiza un encuentro específico <span id="exRoute">(ej. buscar a Gible en Platino).</span></small></div>
+          <div class="info-box"><b>🎯 Precisión sobre potencia</b><small>Preferí movimientos estables cuando el fallo cuesta una vida.</small></div>
+          <div class="info-box"><b>🧠 Reglas claras y sin piloto automático</b><small>Respetá Dupes Clause, Shiny Clause y tus reglas personalizadas.</small></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>5. Checklist pre-combate y Plan B</h3>
+        <label class="check-item"><input type="checkbox"> ¿Revisé el equipo, niveles, habilidades y movimientos trampa del próximo jefe?</label>
+        <label class="check-item"><input type="checkbox"> ¿Mis 6 slots tienen balance razonable entre daño, aguante y apoyo?</label>
+        <label class="check-item"><input type="checkbox"> ¿Roté la caja usando solo Pokémon disponibles y vivos?</label>
+        <label class="check-item"><input type="checkbox"> ¿Verifiqué si la generación usa categoría por tipo (pre-Gen 4) o por movimiento (Gen 4+)?</label>
+        <label class="check-item"><input type="checkbox"> ¿Tengo un <b>Plan B</b> concreto si hay crítico o fallo?</label>
+        <label class="check-item"><input type="checkbox"> ¿Guardé la partida según mis reglas Nuzlocke antes de entrar al gimnasio o ruta?</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. TIPOS -->
+  <section id="typesView" class="hidden">
+    <div class="card">
+      <h2>Tabla de tipos · 1 o 2 tipos</h2>
+      <p class="muted" id="typeGenNote">Calcula 4×, 2×, 1×, ½×, ¼× y 0× respetando los tipos disponibles en la generación activa.</p>
+      <div class="twocol" style="margin:10px 0 12px">
+        <div>
+          <label for="typeSelect" class="muted" style="font-size:12px">Tipo 1</label>
+          <select id="typeSelect" class="field" style="margin-top:4px"></select>
+        </div>
+        <div>
+          <label for="typeSelect2" class="muted" style="font-size:12px">Tipo 2 (opcional)</label>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <select id="typeSelect2" class="field"></select>
+            <button type="button" class="small" id="clearType2Btn">Limpiar</button>
+          </div>
+        </div>
+      </div>
+      <div class="muted" style="font-size:12px;margin-bottom:6px">Tocá un tipo para elegir <b>Tipo 1</b>, o <b>Shift + clic</b> para <b>Tipo 2</b>.</div>
+      <div id="typeGrid" class="type-grid"></div>
+      <div id="typeHero" class="type-hero"></div>
+      <div class="section" style="margin-top:10px">
+        <h3>🛡️ En defensa</h3>
+        <div id="typeDefenseDetails" class="twocol"></div>
+      </div>
+      <div class="section">
+        <h3>⚔️ En ataque (cobertura STAB)</h3>
+        <div id="typeAttackDetails" class="twocol"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MI EQUIPO -->
+  <section id="teamView" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Mi equipo (hasta 6 slots)</h2>
+          <div class="muted" style="font-size:13px">Se guarda automáticamente en <b>localStorage</b>. Incluye apodo, estado, nivel, habilidad, objeto y movimientos.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="primary small" id="openManualBtn">＋ Agregar Pokémon</button>
+          <button class="small" id="exportRunBtn">Exportar .json</button>
+          <button class="small" id="importRunBtn">Importar .json</button>
+          <input type="file" id="importRunFile" accept="application/json" class="hidden">
+          <button class="small" id="clearCacheBtn">Limpiar caché</button>
+          <button class="danger small" id="clearTeam">Vaciar equipo</button>
+        </div>
+      </div>
+
+      <div id="levelCapBanner" class="note" style="margin-bottom:12px"></div>
+      <div class="card" style="background:#0d1526;border-color:#33466b;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <div>
+            <h3 style="margin:0">🧠 Entrenador Estratégico Pokemalos v1.5</h3>
+            <div class="muted" style="font-size:12.5px">Diagnóstico estratégico completo (A–G): fortalezas, amenazas, roles, carencias, recomendaciones, Caja y conclusión.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <label class="muted" style="font-size:12px">Cap manual:</label>
+            <input id="customCapInput" type="number" min="1" max="100" class="field" style="width:86px;padding:6px 8px" placeholder="Auto">
+            <button type="button" class="small" id="clearCustomCapBtn">Auto</button>
+          </div>
+        </div>
+        <div id="coachReport"></div>
+      </div>
+
+      <div class="roster-picker">
+        <div class="roster-head">
+          <div>
+            <h3 style="margin:0">Añadir Pokémon</h3>
+            <div class="muted" id="rosterSpaceLabel" style="font-size:12.5px">Espacio 0 de 6</div>
+          </div>
+          <button type="button" class="small" id="loadMoreRosterBtn">Cargar más de PokéAPI</button>
+        </div>
+        <div class="roster-controls">
+          <div class="search-clear-wrap">
+            <input id="rosterSearch" class="field" placeholder="Buscar Pokémon..." autocomplete="off">
+            <button type="button" class="clear-x" id="rosterClearBtn" title="Limpiar">✕</button>
+          </div>
+          <select id="rosterRoleFilter" class="field">
+            <option value="all">Todos los roles (16)</option>
+            <option value="Physical Sweeper">Physical Sweeper</option>
+            <option value="Special Sweeper">Special Sweeper</option>
+            <option value="Setup Sweeper">Setup Sweeper</option>
+            <option value="Wallbreaker">Wallbreaker</option>
+            <option value="Tank">Tank</option>
+            <option value="Physical Wall">Physical Wall</option>
+            <option value="Special Wall">Special Wall</option>
+            <option value="Support">Support</option>
+            <option value="Pivot">Pivot</option>
+            <option value="Revenge Killer">Revenge Killer</option>
+            <option value="Lead">Lead</option>
+            <option value="Hazard Setter">Hazard Setter</option>
+            <option value="Hazard Remover">Hazard Remover</option>
+            <option value="Stallbreaker">Stallbreaker</option>
+            <option value="Tech Pokémon">Tech Pokémon</option>
+            <option value="Versátil">Versátil</option>
+          </select>
+        </div>
+        <div class="roster-scroll" id="rosterGrid"></div>
+      </div>
+      <div class="teamgrid" id="teamSlots"></div>
+      <div class="section"><h3>Diagnóstico inteligente del equipo</h3><div id="teamSummary" class="note">Agregá Pokémon para empezar a analizar tu equipo.</div></div>
+      <div class="section"><h3>Roles y justificación por integrante</h3><div id="teamRoles" class="twocol"></div></div>
+      <div class="section"><h3>Debilidades compartidas, resistencias, inmunidades y cobertura</h3><div id="teamMatchups" class="twocol"></div></div>
+      <div class="section"><h3>Redundancia, compresión de roles y alertas Nuzlocke</h3><div id="teamExtra" class="twocol"></div></div>
+      <div class="section"><h3>Cobertura defensiva real (generación activa)</h3><div id="teamCoverage" class="coverage"></div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <h3 style="margin:0">📦 Caja (PC)</h3>
+          <div class="muted" style="font-size:12.5px">Pokémon almacenados y disponibles para rotar.</div>
+        </div>
+        <span class="chip" id="boxCountBadge">0 en Caja</span>
+      </div>
+      <div class="teamgrid" id="boxSlots"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <h3 style="margin:0">🪦 Cementerio</h3>
+          <div class="muted" style="font-size:12.5px">Pokémon fallecidos. Nunca se recomiendan para combatir.</div>
+        </div>
+        <span class="chip" id="graveCountBadge">0 caídos</span>
+      </div>
+      <div class="teamgrid" id="graveSlots"></div>
+    </div>
+  </section>
+
+  <!-- 6. RUTAS -->
+  <section id="routesView" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Registro de Rutas (Encounter Tracker)</h2>
+          <div class="muted" style="font-size:13px">Control de encuentros, <i>Dupes Clause</i> por familia evolutiva y envío directo a Caja.</div>
+        </div>
+        <span class="chip" id="routeStatsBadge">0 capturados · 0 fallados</span>
+      </div>
+      <div class="twocol" style="margin-bottom:14px">
+        <div>
+          <label for="routeGameSelect" class="muted" style="font-size:12px">Juego / Edición</label>
+          <select id="routeGameSelect" class="field" style="margin-top:4px"></select>
+        </div>
+        <div>
+          <label for="routeStatusFilter" class="muted" style="font-size:12px">Filtrar por estado</label>
+          <select id="routeStatusFilter" class="field" style="margin-top:4px">
+            <option value="all">Todas las rutas</option>
+            <option value="pending">Solo pendientes</option>
+            <option value="captured">Solo capturados</option>
+            <option value="failed">Fallados / Debilitados</option>
+          </select>
+        </div>
+      </div>
+      <div id="routesList"></div>
+    </div>
+  </section>
+
+  <!-- 7. COMBATES -->
+  <section id="battlesView" class="hidden">
+    <div class="card">
+      <h2>Preparación para Gimnasios y Liga Pokémon</h2>
+      <p class="muted">Distinción exacta por generación y edición: líderes, Alto Mando y Campeón.</p>
+      <div class="twocol" style="margin-bottom:14px">
+        <div>
+          <label for="gameSelect" class="muted" style="font-size:12px">Juego / Edición</label>
+          <select id="gameSelect" class="field" style="margin-top:4px"></select>
+        </div>
+        <div>
+          <label for="leaderSelect" class="muted" style="font-size:12px">Gimnasio / Liga Pokémon</label>
+          <select id="leaderSelect" class="field" style="margin-top:4px"></select>
+        </div>
+      </div>
+      <div id="leaderCard"></div>
+      <div class="section">
+        <h3>Plan de combate (7 puntos)</h3>
+        <div id="battlePrepPlan" class="prep-grid"></div>
+      </div>
+      <div class="section">
+        <h3>Asistente de pelea (contra tu equipo actual)</h3>
+        <div id="battleAdvice" class="note">Cargá Pokémon en <b>Mi equipo</b> para comparar niveles y cruces.</div>
+        <div id="battleLimits" class="limit-box"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📐 Calculadora de combate y Velocidad real (Gen-aware)</h3>
+      <div class="muted" style="font-size:12.5px;margin-bottom:8px">Calcula rango de daño y velocidad real usando nivel, stats base/reales, naturaleza, IV/EV, potencia, STAB, efectividad, habilidad, objeto y modificadores. Si faltan datos, muestra una <b>estimación</b> e indica qué falta.</div>
+      <div class="calc-grid">
+        <div><label class="muted" style="font-size:11.5px">Mi Nivel</label><input id="bcMyLv" type="number" min="1" max="100" value="25" class="field"></div>
+        <div><label class="muted" style="font-size:11.5px">Mi Atk / SpA</label><input id="bcMyAtk" type="number" min="1" max="999" value="65" class="field"></div>
+        <div><label class="muted" style="font-size:11.5px">Def / SpD rival</label><input id="bcFoeDef" type="number" min="1" max="999" value="55" class="field"></div>
+        <div><label class="muted" style="font-size:11.5px">Potencia mov.</label><input id="bcPower" type="number" min="1" max="300" value="80" class="field"></div>
+        <div><label class="muted" style="font-size:11.5px">STAB</label><select id="bcStab" class="field"><option value="1.5">Con STAB (1.5×)</option><option value="1">Sin STAB (1×)</option><option value="2">Adaptable (2×)</option></select></div>
+        <div><label class="muted" style="font-size:11.5px">Efectividad</label><select id="bcEff" class="field"><option value="1">Neutro (1×)</option><option value="2">Súper eficaz (2×)</option><option value="4">Doble debilidad (4×)</option><option value="0.5">Resistido (0.5×)</option><option value="0.25">Doble resist. (0.25×)</option><option value="0">Inmune (0×)</option></select></div>
+        <div><label class="muted" style="font-size:11.5px">Mod. Habilidad/Objeto</label><select id="bcOther" class="field"><option value="1">Sin mod. (1×)</option><option value="1.2">Objeto de tipo (1.2×)</option><option value="1.3">Vidasfera (1.3×)</option><option value="1.5">Cinta/Gafas (1.5×)</option></select></div>
+        <div><label class="muted" style="font-size:11.5px">Stage Atk/SpA</label><select id="bcStage" class="field"><option value="0">0 (normal)</option><option value="1">+1 (1.5×)</option><option value="2">+2 (2×)</option><option value="-1">-1 (0.67×)</option><option value="-2">-2 (0.5×)</option></select></div>
+        <div><label class="muted" style="font-size:11.5px">Mi Vel. real (o base)</label><input id="bcMySpe" type="number" min="1" max="999" value="70" class="field"></div>
+        <div><label class="muted" style="font-size:11.5px">Vel. rival (o base)</label><input id="bcFoeSpe" type="number" min="1" max="999" value="60" class="field"></div>
+        <div><label class="muted" style="font-size:11.5px">Naturaleza Vel.</label><select id="bcNatSpe" class="field"><option value="1">Neutra (1×)</option><option value="1.1">+Vel (1.1×)</option><option value="0.9">-Vel (0.9×)</option></select></div>
+        <div><label class="muted" style="font-size:11.5px">Objeto Vel.</label><select id="bcItemSpe" class="field"><option value="1">Normal (1×)</option><option value="1.5">Pañuelo Elegido (1.5×)</option><option value="0.5">Paralizado (0.5×)</option></select></div>
+      </div>
+      <div id="bcResult" class="calc-result-box"></div>
+    </div>
+
+    <div class="card">
+      <h3>🎒 Checklist de Objetos y MTs clave</h3>
+      <div id="keyItemsList" class="twocol"></div>
+    </div>
+  </section>
+
+  <div class="footer">Pokemalos v1.5 · Entrenador estratégico multigeneración · Datos base: PokéAPI y catálogo verificado.</div>
+</main>
+
+<!-- DATALISTS GLOBALES -->
+<datalist id="pokemonNames"></datalist>
+<datalist id="allMoveNames"></datalist>
+<datalist id="pokemonMoveNames"></datalist>
+<datalist id="genMoveNames"></datalist>
+
+<!-- MODAL EQUIPO -->
+<div id="memberModal" class="modal-bg hidden">
+  <div class="modal">
+    <h2 id="modalTitle" style="margin:0 0 10px">Agregar Pokémon al equipo</h2>
+    <form id="memberForm">
+      <input type="hidden" id="editIndex" value="-1">
+      <div class="searchrow">
+        <input id="mSearch" list="pokemonNames" placeholder="Escribí el nombre del Pokémon (ej.: garchomp)" autocomplete="off">
+        <button type="button" class="primary small" id="mFetchBtn">Buscar</button>
+      </div>
+      <div id="mFetchStatus" class="status" style="margin-bottom:4px">Buscá un Pokémon para cargar su sprite, tipos y habilidades reales.</div>
+
+      <div id="modalPreview" class="modal-preview hidden">
+        <img id="mPrevSprite" src="" alt="">
+        <div style="flex:1;min-width:180px">
+          <div style="font-size:18px;font-weight:850;text-transform:capitalize" id="mPrevName"></div>
+          <div class="types" id="mPrevTypes"></div>
+          <div class="muted" style="font-size:11.5px;margin-top:4px" id="mPrevStats"></div>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top:8px">
+        <div><label>Nombre *</label><input id="mName" class="field" required placeholder="Ej.: Garchomp"></div>
+        <div><label>Apodo (opcional)</label><input id="mNick" class="field" placeholder="Ej.: Tiburón"></div>
+        <div><label>Nivel</label><input id="mLevel" type="number" min="1" max="100" class="field" value="25"></div>
+        <div><label>Estado</label>
+          <select id="mStatus" class="field">
+            <option value="active">Disponible / Activo</option>
+            <option value="fainted">Fallecido (Cementerio)</option>
+          </select>
+        </div>
+        <div><label>Habilidad</label><select id="mAbilitySelect" class="field"><option value="">(buscá primero o dejá vacío)</option></select></div>
+        <div><label>Objeto</label><input id="mItem" class="field" placeholder="Ej.: Restos / Baya Zanama"></div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:10px 0 4px;cursor:pointer">
+        <input type="checkbox" id="manualTypesToggle"> Edición manual de tipos (carga manual / sin conexión)
+      </label>
+      <div id="manualTypesWrap" class="form-grid hidden" style="margin-bottom:8px">
+        <div><label>Tipo 1</label><select id="mType1" class="field"></select></div>
+        <div><label>Tipo 2 (opcional)</label><select id="mType2" class="field"></select></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;flex-wrap:wrap;gap:8px">
+        <strong style="font-size:13px">Movimientos equipados (hasta 4)</strong>
+        <select id="moveFilterSelect" class="field" style="width:auto;padding:5px 8px;font-size:11.5px">
+          <option value="learnable">Aprende este Pokémon</option>
+          <option value="gen3">Gen 3 (FRLG / Esmeralda)</option>
+          <option value="gen4">Gen 4 (Platino / HGSS)</option>
+          <option value="all">Todos los juegos</option>
+        </select>
+      </div>
+      <div class="form-grid">
+        <div><input id="mMove1" list="pokemonMoveNames" class="field move-input" placeholder="Movimiento 1" autocomplete="off"><div id="mMoveMeta1" class="move-meta"></div></div>
+        <div><input id="mMove2" list="pokemonMoveNames" class="field move-input" placeholder="Movimiento 2" autocomplete="off"><div id="mMoveMeta2" class="move-meta"></div></div>
+        <div><input id="mMove3" list="pokemonMoveNames" class="field move-input" placeholder="Movimiento 3" autocomplete="off"><div id="mMoveMeta3" class="move-meta"></div></div>
+        <div><input id="mMove4" list="pokemonMoveNames" class="field move-input" placeholder="Movimiento 4" autocomplete="off"><div id="mMoveMeta4" class="move-meta"></div></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+        <button type="button" id="cancelModal">Cancelar</button>
+        <button type="submit" class="primary">Guardar en equipo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+window.POKEMALOS_DATA = {
+  pokemonIds: {
+    geodude:74,onix:95,staryu:120,starmie:121,voltorb:100,pikachu:25,raichu:26,
+    victreebel:71,tangela:114,vileplume:45,koffing:109,muk:89,weezing:110,
+    kadabra:64,'mr-mime':122,venomoth:49,alakazam:65,growlithe:58,ponyta:77,rapidash:78,arcanine:59,
+    rhyhorn:111,dugtrio:51,nidoqueen:31,nidoking:34,rhydon:112,
+    dewgong:87,cloyster:91,slowbro:80,jynx:124,lapras:131,
+    hitmonchan:107,hitmonlee:106,machamp:68,gengar:94,golbat:42,haunter:93,arbok:24,
+    gyarados:130,dragonair:148,aerodactyl:142,dragonite:149,pidgeot:18,exeggutor:103,venusaur:3,charizard:6,blastoise:9,
+    nosepass:299,machop:66,meditite:307,makuhita:296,electrike:309,magneton:82,manectric:310,
+    numel:322,slugma:218,camerupt:323,torkoal:324,spinda:327,vigoroth:288,linoone:264,slaking:289,
+    swablu:333,tropius:357,pelipper:279,skarmory:227,altaria:334,
+    claydol:344,xatu:178,lunatone:337,solrock:338,luvdisc:370,whiscash:340,sealeo:364,crawdaunt:342,kingdra:230,
+    mightyena:262,shiftry:275,cacturne:332,absol:359,dusclops:356,banette:354,sableye:302,
+    glalie:362,walrein:365,shelgon:372,flygon:330,salamence:373,
+    wailord:321,tentacruel:73,ludicolo:272,milotic:350,
+    cranidos:408,turtwig:387,cherrim:421,roserade:407,duskull:355,mismagius:429,
+    machoke:67,lucario:448,quagsire:195,floatzel:419,steelix:208,bastiodon:411,
+    sneasel:215,piloswine:221,abomasnow:460,froslass:478,jolteon:135,luxray:405,electivire:466,
+    yanmega:469,scizor:212,vespiquen:416,heracross:214,drapion:452,gliscor:472,golem:76,hippowdon:450,rhyperior:464,
+    houndoom:229,flareon:136,infernape:392,magmortar:467,espeon:196,bronzong:437,gallade:475,
+    spiritomb:442,togekiss:468,garchomp:445,
+    pidgey:16,pidgeotto:17,metapod:11,kakuna:14,scyther:123,clefairy:35,miltank:241,gastly:92,
+    primeape:57,poliwrath:62,magnemite:81,seel:86,ariados:168,forretress:205,crobat:169,
+    hitmontop:237,umbreon:197,murkrow:198
+  },
+  abilityGuides: {
+    intimidate: { pros:'Reduce Ataque físico rival al entrar', cons:'Inútil vs. especiales o rivales con Cuerpo Puro/Adiestramiento', synergy:'Tank, Pivot, soporte defensivo y Nuzlocke' },
+    levitate: { pros:'Inmunidad total a Tierra', cons:'Se anula con Rompemoldes o Gravedad', synergy:'Pivot, núcleos con Eléctrico/Acero/Fuego' },
+    'thick-fat': { pros:'Reduce Fuego y Hielo a 0.5×', cons:'No cubre otros tipos', synergy:'Tanques y muros en Nuzlocke' },
+    sturdy: { pros:'Evita KO de 1 golpe desde PS completos (Gen 5+) / inmune a OHKO (Gen 3-4)', cons:'Se rompe con trampas o golpes múltiples', synergy:'Leads y seguros en Nuzlocke' },
+    'water-absorb': { pros:'Inmunidad y curación ante Agua', cons:'No protege de otros tipos', synergy:'Núcleos con Fuego/Tierra' },
+    'flash-fire': { pros:'Inmunidad y potencia ante Fuego', cons:'No evita daño secundario', synergy:'Pivot ofensivo o defensivo' }
+  },
+  routesDB: {
+    frlg: [
+      'Pueblo Paleta (Inicial)','Ruta 1','Ruta 22','Ruta 2','Bosque Verde','Ruta 3','Mt. Moon','Ruta 4',
+      'Ruta 24','Ruta 25','Ruta 5','Ruta 6','Ruta 11','Cueva Diglett','Ruta 9','Ruta 10','Túnel Roca',
+      'Ruta 8','Ruta 7','Ciudad Azulona','Torre Pokémon','Ruta 12','Ruta 16','Zona Safari','Ruta 19 / Islas Espuma',
+      'Isla Canela (Fósil)','Calle Victoria'
+    ],
+    emerald: [
+      'Villa Raíz (Inicial)','Ruta 101','Ruta 102','Ruta 103','Ruta 104','Bosque Petalia','Ruta 116',
+      'Túnel Fervergal','Cueva Granito','Ruta 110','Ruta 117','Ruta 111 (Desierto)','Senda Ígnea','Desfiladero',
+      'Ruta 112','Ruta 113','Ruta 114','Cascada Meteoro','Ruta 118','Ruta 119 (Instituto Meteorológico)',
+      'Ruta 120','Monte Pírico','Zona Safari','Cueva Cardumen','Ruta 124–128','Calle Victoria'
+    ],
+    platinum: [
+      'Pueblo Hojaverde (Inicial)','Ruta 201','Vereda Verdosa','Ruta 202','Ruta 203','Puerta Pirita','Mina Pirita',
+      'Ruta 204','Senda Desolada','Bosque Vetusto','Ruta 205','Ruta 206','Cueva Extravío (Gible)',
+      'Ruta 207','Mt. Corona','Ruta 208','Ruta 209','Torre Perdida','Ruta 210','Ruta 215','Ruta 214',
+      'Gran Pantano','Ruta 212','Ruta 218','Isla Hierro','Ruta 216 / 217','Orilla Agudeza','Calle Victoria'
+    ],
+    hgss: [
+      'Pueblo Primavera (Inicial)','Ruta 29','Ruta 46','Ruta 30','Ruta 31','Cueva Oscura','Torre Bellsprout',
+      'Ruta 32','Ruinas Alfa','Cueva Unión','Ruta 33','Pozo Slowpoke','Encinar','Ruta 34','Ruta 35',
+      'Parque Nacional','Ruta 36','Ruta 37','Torre Quemada','Ruta 38 / 39','Ruta 40 / 41','Ruta 42',
+      'Monte Mortero','Ruta 43','Lago de la Furia (Gyarados rojo)','Ruta 44','Ruta Helada','Ruta 45','Calle Victoria'
+    ]
+  },
+  keyItemsDB: {
+    frlg: [
+      {id:'frlg_restos',name:'Restos (Leftovers)',loc:'Bajo Snorlax en Ruta 12 y Ruta 16 (con Buscaobjetos)'},
+      {id:'frlg_surf',name:'MO03 Surf',loc:'Casa secreta al fondo de la Zona Safari'},
+      {id:'frlg_ib',name:'MT13 Rayo Hielo',loc:'Casino de Ciudad Azulona (4.000 fichas)'},
+      {id:'frlg_tb',name:'MT24 Rayo',loc:'Casino de Ciudad Azulona (4.000 fichas)'},
+      {id:'frlg_ft',name:'MT35 Lanzallamas',loc:'Casino de Ciudad Azulona (4.000 fichas)'},
+      {id:'frlg_eq',name:'MT26 Terremoto',loc:'Gimnasio de Ciudad Verde (tras vencer a Giovanni)'},
+      {id:'frlg_sb',name:'MT30 Bola Sombra',loc:'Casino de Ciudad Azulona (4.500 fichas)'},
+      {id:'frlg_pr',name:'MT17 Protección',loc:'Central Energía / Ciudad Azulona (según versión)'}
+    ],
+    emerald: [
+      {id:'em_restos',name:'Restos (Leftovers)',loc:'S.S. Marea (tras vencer la Liga) / Zona Batalla'},
+      {id:'em_pr',name:'MT17 Protección',loc:'Centro Comercial de Ciudad Calagua (Piso 4)'},
+      {id:'em_surf',name:'MO03 Surf',loc:'Casa de Blasco en Ciudad Petalia (tras vencer a Norman)'},
+      {id:'em_ib',name:'MT13 Rayo Hielo',loc:'Malvalanova / Casino de Ciudad Malvalona'},
+      {id:'em_tb',name:'MT24 Rayo',loc:'Ciudad Malvalona (tras apagar generador / Casino)'},
+      {id:'em_ft',name:'MT35 Lanzallamas',loc:'Casino de Ciudad Malvalona (4.000 fichas)'},
+      {id:'em_eq',name:'MT26 Terremoto',loc:'Caverna Abisal (tras despertar a Kyogre/Groudon)'},
+      {id:'em_cb',name:'Cinta Elegida (Choice Band)',loc:'Frente Batalla (post-game)'}
+    ],
+    platinum: [
+      {id:'pt_restos',name:'Restos (Leftovers)',loc:'Calle Victoria (zona de niebla)'},
+      {id:'pt_eq',name:'MT26 Terremoto',loc:'Cueva Extravío (entrada secreta bajo el puente ciclista)'},
+      {id:'pt_ib',name:'MT13 Rayo Hielo',loc:'Ruta 216 (tras cruzar la nieve)'},
+      {id:'pt_tb',name:'MT24 Rayo',loc:'Detrás del Valle Eólico (llegar con Surf)'},
+      {id:'pt_ft',name:'MT35 Lanzallamas',loc:'Forja Fuego (norte de Pueblo Aromaflor)'},
+      {id:'pt_surf',name:'MO03 Surf',loc:'Pueblo Caelestis (abuela de Cintia)'},
+      {id:'pt_pr',name:'MT17 Protección',loc:'Centro Comercial de Ciudad Rocavelo'},
+      {id:'pt_sc',name:'Pañuelo / Cinta Elegida',loc:'Torre Batalla / Frente Batalla (PB)'}
+    ],
+    hgss: [
+      {id:'hg_restos',name:'Restos (Leftovers)',loc:'S.S. Aqua (cubo de basura en cocina, post-Liga)'},
+      {id:'hg_pr',name:'MT17 Protección',loc:'Centro Comercial de Ciudad Trigal (piso 5)'},
+      {id:'hg_surf',name:'MO03 Surf',loc:'Teatro de Danza en Ciudad Iris (tras vencer a las Chicas Kimono)'},
+      {id:'hg_ib',name:'MT13 Rayo Hielo',loc:'Casino de Ciudad Trigal (10.000 fichas)'},
+      {id:'hg_tb',name:'MT24 Rayo',loc:'Casino de Ciudad Trigal (10.000 fichas)'},
+      {id:'hg_ft',name:'MT35 Lanzallamas',loc:'Casino de Ciudad Trigal (10.000 fichas)'},
+      {id:'hg_eq',name:'MT26 Terremoto',loc:'Calle Victoria (piso inferior)'},
+      {id:'hg_cb',name:'Cinta / Pañuelo Elegido',loc:'Frente Batalla (PB) o mamá ahorrando dinero'}
+    ]
+  },
+  trainerSprites: {
+    brock:'brock',misty:'misty',surge:'ltsurge',erika:'erika',koga:'koga',sabrina:'sabrina',blaine:'blaine',giovanni:'giovanni',
+    lorelei:'lorelei',bruno_frlg:'bruno',agatha:'agatha',lance_frlg:'lance',blue_champ:'blue',
+    roxanne:'roxanne',brawly:'brawly',wattson:'wattson',flannery:'flannery',norman:'norman',winona:'winona',tate:'tateandliza',juan:'juan',
+    sidney:'sidney',phoebe:'phoebe',glacia:'glacia',drake:'drake',wallace_champ:'wallace',
+    roark:'roark',gardenia:'gardenia',fantina:'fantina',maylene:'maylene',wake:'crasherwake',byron:'byron',candice:'candice',volkner:'volkner',
+    aaron:'aaron',bertha:'bertha',flint:'flint',lucian:'lucian',cynthia:'cynthia',
+    falkner:'falkner',bugsy:'bugsy',whitney:'whitney',morty:'morty',chuck:'chuck',jasmine:'jasmine',pryce:'pryce',clair:'clair',
+    will:'will',koga_hgss:'koga',bruno_hgss:'bruno',karen:'karen',lance_hgss:'lance'
+  },
+  trainerAltSprites: {
+    ltsurge:'surge',crasherwake:'wake',tateandliza:'tate',blue:'rival',wallace:'wallace-masters'
+  },
+  gamesDB: {
+    frlg:{
+      name:'Rojo Fuego / Verde Hoja (Gen 3)', gen:3, verification:'verified',
+      leaders:[
+        {id:'brock',name:'1. Brock (Roca)',cap:14,note:'Tumba Rocas baja Velocidad. Agua o Planta barren rápido.',team:[
+          {p:'Geodude',lv:12,t:['rock','ground'],ab:'Cabeza Roca / Robustez',moves:['Placaje','Rizo Defensa']},
+          {p:'Onix',lv:14,t:['rock','ground'],ab:'Cabeza Roca / Robustez',moves:['Placaje','Chirrido','Atadura','Tumba Rocas']}
+        ]},
+        {id:'misty',name:'2. Misty (Agua)',cap:21,note:'Starmie es muy rápida y usa Hidropulso.',team:[
+          {p:'Staryu',lv:18,t:['water'],ab:'Cura Natural / Iluminación',moves:['Placaje','Fortaleza','Recuperación','Hidropulso']},
+          {p:'Starmie',lv:21,t:['water','psychic'],ab:'Cura Natural / Iluminación',moves:['Rapidez','Recuperación','Hidropulso']}
+        ]},
+        {id:'surge',name:'3. Lt. Surge (Eléctrico)',cap:24,note:'Onda Voltio nunca falla y Raichu mete Doble Equipo.',team:[
+          {p:'Voltorb',lv:21,t:['electric'],ab:'Insonorizar / Elec. Estática',moves:['Bomba Sónica','Chirrido','Onda Voltio']},
+          {p:'Pikachu',lv:18,t:['electric'],ab:'Elec. Estática',moves:['Ataque Rápido','Onda Trueno','Doble Equipo','Onda Voltio']},
+          {p:'Raichu',lv:24,t:['electric'],ab:'Elec. Estática',moves:['Ataque Rápido','Onda Trueno','Doble Equipo','Onda Voltio']}
+        ]},
+        {id:'erika',name:'4. Erika (Planta)',cap:29,note:'Cuidado con Paralizador, Polvo Veneno y Gigadrenado.',team:[
+          {p:'Victreebel',lv:29,t:['grass','poison'],ab:'Clorofila',moves:['Paralizador','Bomba Ácida','Gigadrenado']},
+          {p:'Tangela',lv:24,t:['grass'],ab:'Clorofila',moves:['Polvo Veneno','Restricción','Arraigo','Gigadrenado']},
+          {p:'Vileplume',lv:29,t:['grass','poison'],ab:'Clorofila',moves:['Ácido','Paralizador','Gigadrenado']}
+        ]},
+        {id:'koga',name:'5. Koga (Veneno)',cap:43,note:'Alerta Nuzlocke: Koffing y Weezing tienen Autodestrucción.',team:[
+          {p:'Koffing',lv:37,t:['poison'],ab:'Levitación',moves:['Polución','Pantalla Humo','Autodestrucción','Tóxico']},
+          {p:'Muk',lv:39,t:['poison'],ab:'Hedor / Viscosidad',moves:['Minimizar','Bomba Lodo','Tóxico','Ácido']},
+          {p:'Koffing',lv:37,t:['poison'],ab:'Levitación',moves:['Polución','Autodestrucción','Tóxico']},
+          {p:'Weezing',lv:43,t:['poison'],ab:'Levitación',moves:['Polución','Bomba Lodo','Tóxico','Hiperrayo']}
+        ]},
+        {id:'sabrina',name:'6. Sabrina (Psíquico)',cap:43,note:'Alakazam con Paz Mental y Psíquico.',team:[
+          {p:'Kadabra',lv:38,t:['psychic'],ab:'Sincronía / Foco Interno',moves:['Psicorrayo','Reflejo','Paz Mental','Premonición']},
+          {p:'Mr. Mime',lv:37,t:['psychic'],ab:'Insonorizar / Filtro',moves:['Barrera','Pantalla Luz','Doble Bofetón','Psíquico']},
+          {p:'Venomoth',lv:38,t:['bug','poison'],ab:'Polvo Escudo',moves:['Psicorrayo','Tornado','Polvo Veneno','Chupavidas']},
+          {p:'Alakazam',lv:43,t:['psychic'],ab:'Sincronía / Foco Interno',moves:['Psíquico','Paz Mental','Recuperación','Premonición']}
+        ]},
+        {id:'blaine',name:'7. Blaine (Fuego)',cap:47,note:'Arcanine tiene Intimidación y Llamarada.',team:[
+          {p:'Growlithe',lv:42,t:['fire'],ab:'Intimidación / Absorbe Fuego',moves:['Mordisco','Rugido','Derribo','Llamarada']},
+          {p:'Ponyta',lv:40,t:['fire'],ab:'Fuga / Absorbe Fuego',moves:['Pisotón','Bote','Giro Fuego','Llamarada']},
+          {p:'Rapidash',lv:42,t:['fire'],ab:'Fuga / Absorbe Fuego',moves:['Pisotón','Bote','Giro Fuego','Llamarada']},
+          {p:'Arcanine',lv:47,t:['fire'],ab:'Intimidación / Absorbe Fuego',moves:['Mordisco','Rugido','Derribo','Llamarada']}
+        ]},
+        {id:'giovanni',name:'8. Giovanni (Tierra)',cap:50,note:'Terremoto y Fisura en Rhydon.',team:[
+          {p:'Rhyhorn',lv:45,t:['ground','rock'],ab:'Pararrayos / Cabeza Roca',moves:['Derribo','Pedrada','Terremoto','Cornada']},
+          {p:'Dugtrio',lv:42,t:['ground'],ab:'Velo Arena / Trampa Arena',moves:['Cuchillada','Bucle Arena','Excavar','Terremoto']},
+          {p:'Nidoqueen',lv:44,t:['poison','ground'],ab:'Punto Tóxico',moves:['Golpe Cuerpo','Doble Patada','Terremoto']},
+          {p:'Nidoking',lv:45,t:['poison','ground'],ab:'Punto Tóxico',moves:['Golpe','Doble Patada','Terremoto','Cornada']},
+          {p:'Rhydon',lv:50,t:['ground','rock'],ab:'Pararrayos / Cabeza Roca',moves:['Derribo','Terremoto','Pedrada','Fisura']}
+        ]},
+        {id:'lorelei',name:'Alto Mando 1: Lorelei (Hielo)',cap:54,note:'Lapras con Rayo Hielo y Rayo Confuso.',team:[
+          {p:'Dewgong',lv:52,t:['water','ice'],ab:'Sebo',moves:['Surf','Rayo Hielo','Granizo','Velo Sagrado']},
+          {p:'Cloyster',lv:51,t:['water','ice'],ab:'Caparazón',moves:['Púas','Rayo Hielo','Buceo','Granizo']},
+          {p:'Slowbro',lv:52,t:['water','psychic'],ab:'Despiste',moves:['Surf','Rayo Hielo','Amnesia','Bostezo']},
+          {p:'Jynx',lv:54,t:['ice','psychic'],ab:'Despiste',moves:['Beso Amoroso','Doble Bofetón','Puño Hielo','Atracción']},
+          {p:'Lapras',lv:54,t:['water','ice'],ab:'Absorbe Agua',moves:['Rayo Hielo','Surf','Rayo Confuso','Golpe Cuerpo']}
+        ]},
+        {id:'bruno_frlg',name:'Alto Mando 2: Bruno (Lucha)',cap:56,note:'Machamp con Tajo Cruzado y Avalancha.',team:[
+          {p:'Onix',lv:51,t:['rock','ground'],ab:'Cabeza Roca',moves:['Terremoto','Tumba Rocas','Cola Férrea','Rugido']},
+          {p:'Hitmonchan',lv:53,t:['fighting'],ab:'Vista Lince',moves:['Gancho Alto','Ultrapuño','Contraataque','Tumba Rocas']},
+          {p:'Hitmonlee',lv:53,t:['fighting'],ab:'Flexibilidad',moves:['Patada Ígnea','Patada Salto Alta','Tumba Rocas','Inversión']},
+          {p:'Onix',lv:54,t:['rock','ground'],ab:'Cabeza Roca',moves:['Terremoto','Cola Férrea','Bucle Arena','Doble Filo']},
+          {p:'Machamp',lv:56,t:['fighting'],ab:'Agallas',moves:['Tajo Cruzado','Corpulencia','Cara Susto','Avalancha']}
+        ]},
+        {id:'agatha',name:'Alto Mando 3: Agatha (Fantasma)',cap:58,note:'Hipnosis, Rayo Confuso y Tóxico.',team:[
+          {p:'Gengar',lv:54,t:['ghost','poison'],ab:'Levitación',moves:['Bola Sombra','Puño Sombra','Rayo Confuso','Doble Equipo']},
+          {p:'Golbat',lv:54,t:['poison','flying'],ab:'Foco Interno',moves:['Rayo Confuso','Colmillo Veneno','Aire Afilado','Mordisco']},
+          {p:'Haunter',lv:53,t:['ghost','poison'],ab:'Levitación',moves:['Hipnosis','Come Sueños','Maldición','Mal de Ojo']},
+          {p:'Arbok',lv:56,t:['poison'],ab:'Intimidación',moves:['Bomba Lodo','Chirrido','Mordisco','Cola Férrea']},
+          {p:'Gengar',lv:58,t:['ghost','poison'],ab:'Levitación',moves:['Bola Sombra','Bomba Lodo','Hipnosis','Come Sueños']}
+        ]},
+        {id:'lance_frlg',name:'Alto Mando 4: Lance (Dragón)',cap:60,note:'Rayo Hielo cubre casi todo su equipo.',team:[
+          {p:'Gyarados',lv:56,t:['water','flying'],ab:'Intimidación',moves:['Hiperrayo','Danza Dragón','Ciclón','Mordisco']},
+          {p:'Dragonair',lv:54,t:['dragon'],ab:'Mudar',moves:['Hiperrayo','Velo Sagrado','Enfado','Danza Dragón']},
+          {p:'Dragonair',lv:54,t:['dragon'],ab:'Mudar',moves:['Hiperrayo','Velo Sagrado','Onda Trueno','Enfado']},
+          {p:'Aerodactyl',lv:58,t:['rock','flying'],ab:'Cabeza Roca',moves:['Hiperrayo','Poder Pasado','Ataque Ala','Cara Susto']},
+          {p:'Dragonite',lv:60,t:['dragon','flying'],ab:'Foco Interno',moves:['Hiperrayo','Velo Sagrado','Enfado','Ataque Ala']}
+        ]},
+        {id:'blue_champ',name:'Campeón: Azul (Blue)',cap:63,note:'Equipo balanceado con cobertura elemental.',team:[
+          {p:'Pidgeot',lv:59,t:['normal','flying'],ab:'Vista Lince',moves:['Golpe Aéreo','Danza Pluma','Ataque Arena','Remolino']},
+          {p:'Alakazam',lv:57,t:['psychic'],ab:'Sincronía',moves:['Psíquico','Premonición','Recuperación','Reflejo']},
+          {p:'Rhydon',lv:59,t:['ground','rock'],ab:'Pararrayos',moves:['Terremoto','Derribo','Pedrada','Cara Susto']},
+          {p:'Exeggutor',lv:59,t:['grass','psychic'],ab:'Clorofila',moves:['Gigadrenado','Bomba Huevo','Somnífero','Pantalla Luz']},
+          {p:'Gyarados',lv:61,t:['water','flying'],ab:'Intimidación',moves:['Hidrobomba','Danza Dragón','Terremoto','Golpe']},
+          {p:'Charizard',lv:63,t:['fire','flying'],ab:'Mar Llamas',moves:['Llamarada','Giro Fuego','Golpe Aéreo','Cuchillada']}
+        ]}
+      ]
+    },
+    emerald:{
+      name:'Esmeralda (Gen 3)', gen:3, verification:'verified',
+      leaders:[
+        {id:'roxanne',name:'1. Petra (Roca)',cap:15,note:'Nosepass usa Tumba Rocas y Bloqueo.',team:[
+          {p:'Geodude',lv:12,t:['rock','ground'],ab:'Cabeza Roca / Robustez',moves:['Placaje','Rizo Defensa','Tumba Rocas']},
+          {p:'Geodude',lv:12,t:['rock','ground'],ab:'Cabeza Roca / Robustez',moves:['Placaje','Rizo Defensa','Tumba Rocas']},
+          {p:'Nosepass',lv:15,t:['rock'],ab:'Robustez / Imán',moves:['Placaje','Fortaleza','Bloqueo','Tumba Rocas']}
+        ]},
+        {id:'brawly',name:'2. Marcial (Lucha)',cap:19,note:'Makuhita aguanta mucho y usa Corpulencia.',team:[
+          {p:'Machop',lv:16,t:['fighting'],ab:'Agallas',moves:['Golpe Kárate','Patada Baja','Corpulencia']},
+          {p:'Meditite',lv:16,t:['fighting','psychic'],ab:'Energía Pura',moves:['Detección','Foco Energía','Corpulencia','Confusión']},
+          {p:'Makuhita',lv:19,t:['fighting'],ab:'Sebo / Agallas',moves:['Empujón','Tiro Vital','Corpulencia','Inversión']}
+        ]},
+        {id:'wattson',name:'3. Erico (Eléctrico)',cap:24,note:'Manectric y Magneton con Onda Voltio.',team:[
+          {p:'Voltorb',lv:20,t:['electric'],ab:'Insonorizar / Elec. Estática',moves:['Desenrollar','Chispa','Autodestrucción']},
+          {p:'Electrike',lv:20,t:['electric'],ab:'Elec. Estática / Pararrayos',moves:['Ataque Rápido','Malicioso','Aullido','Onda Voltio']},
+          {p:'Magneton',lv:22,t:['electric','steel'],ab:'Imán / Robustez',moves:['Supersónico','Onda Voltio','Bomba Sónica']},
+          {p:'Manectric',lv:24,t:['electric'],ab:'Elec. Estática / Pararrayos',moves:['Ataque Rápido','Aullido','Onda Voltio']}
+        ]},
+        {id:'flannery',name:'4. Candela (Fuego)',cap:29,note:'Torkoal con Sofoco bajo Sol.',team:[
+          {p:'Numel',lv:24,t:['fire','ground'],ab:'Despiste',moves:['Día Soleado','Sofoco','Magnitud']},
+          {p:'Slugma',lv:24,t:['fire'],ab:'Escudo Magma',moves:['Sofoco','Polución','Pantalla Luz']},
+          {p:'Camerupt',lv:26,t:['fire','ground'],ab:'Escudo Magma',moves:['Sofoco','Día Soleado','Tacleo']},
+          {p:'Torkoal',lv:29,t:['fire'],ab:'Humo Blanco',moves:['Sofoco','Día Soleado','Golpe Cuerpo','Atracción']}
+        ]},
+        {id:'norman',name:'5. Norman (Normal)',cap:31,note:'Tech útil: Protección contra Slaking.',team:[
+          {p:'Spinda',lv:27,t:['normal'],ab:'Ritmo Propio',moves:['Psicorrayo','Danza Caos','Imagen','Otra Vez']},
+          {p:'Vigoroth',lv:27,t:['normal'],ab:'Espíritu Vital',moves:['Cuchillada','Amago','Imagen','Otra Vez']},
+          {p:'Linoone',lv:29,t:['normal'],ab:'Recogida',moves:['Tambor','Golpe Cabeza','Cuchillada','Imagen']},
+          {p:'Slaking',lv:31,t:['normal'],ab:'Ausente',moves:['Imagen','Bostezo','Otra Vez','Finta']}
+        ]},
+        {id:'winona',name:'6. Alana (Volador)',cap:33,note:'Altaria con Danza Dragón + Terremoto.',team:[
+          {p:'Swablu',lv:29,t:['normal','flying'],ab:'Cura Natural',moves:['Canto Mortal','Velo Sagrado','Golpe Aéreo']},
+          {p:'Tropius',lv:29,t:['grass','flying'],ab:'Clorofila',moves:['Día Soleado','Golpe Aéreo','Rayo Solar']},
+          {p:'Pelipper',lv:30,t:['water','flying'],ab:'Vista Lince',moves:['Pistola Agua','Supersónico','Protección','Golpe Aéreo']},
+          {p:'Skarmory',lv:31,t:['steel','flying'],ab:'Vista Lince / Robustez',moves:['Ataque Arena','Ataque Furia','Ala de Acero','Golpe Aéreo']},
+          {p:'Altaria',lv:33,t:['dragon','flying'],ab:'Cura Natural',moves:['Terremoto','Dragoaliento','Danza Dragón','Golpe Aéreo']}
+        ]},
+        {id:'tate',name:'7. Vito y Leti (Psíquico)',cap:42,note:'Combate DOBLE. Claydol usa Terremoto.',team:[
+          {p:'Claydol',lv:41,t:['ground','psychic'],ab:'Levitación',moves:['Terremoto','Poder Pasado','Psíquico','Pantalla Luz']},
+          {p:'Xatu',lv:41,t:['psychic','flying'],ab:'Sincronía',moves:['Día Soleado','Rayo Confuso','Psíquico','Paz Mental']},
+          {p:'Lunatone',lv:42,t:['rock','psychic'],ab:'Levitación',moves:['Pantalla Luz','Psíquico','Hipnosis','Paz Mental']},
+          {p:'Solrock',lv:42,t:['rock','psychic'],ab:'Levitación',moves:['Día Soleado','Rayo Solar','Psíquico','Lanzallamas']}
+        ]},
+        {id:'juan',name:'8. Galano (Agua)',cap:46,note:'Kingdra con Doble Equipo + Descanso.',team:[
+          {p:'Luvdisc',lv:41,t:['water'],ab:'Nado Rápido',moves:['Hidropulso','Atracción','Beso Dulce','Azote']},
+          {p:'Whiscash',lv:41,t:['water','ground'],ab:'Despiste',moves:['Danza Lluvia','Hidropulso','Amnesia','Terremoto']},
+          {p:'Sealeo',lv:43,t:['ice','water'],ab:'Sebo',moves:['Otra Vez','Golpe Cuerpo','Rayo Aurora','Hidropulso']},
+          {p:'Crawdaunt',lv:43,t:['water','dark'],ab:'Corte Fuerte',moves:['Hidropulso','Martillazo','Mofa','Malicioso']},
+          {p:'Kingdra',lv:46,t:['water','dragon'],ab:'Nado Rápido',moves:['Hidropulso','Rayo Hielo','Doble Equipo','Descanso']}
+        ]},
+        {id:'sidney',name:'Alto Mando 1: Sixto (Siniestro)',cap:49,note:'Lucha y Bicho limpian rápido.',team:[
+          {p:'Mightyena',lv:46,t:['dark'],ab:'Intimidación',moves:['Rugido','Doble Filo','Ataque Arena','Triturar']},
+          {p:'Shiftry',lv:48,t:['grass','dark'],ab:'Clorofila',moves:['Tormento','Doble Equipo','Paranormal','Contoneo']},
+          {p:'Cacturne',lv:46,t:['grass','dark'],ab:'Velo Arena',moves:['Drenadoras','Finta','Brazo Pincho','Esporagodón']},
+          {p:'Crawdaunt',lv:48,t:['water','dark'],ab:'Corte Fuerte',moves:['Surf','Danza Espada','Fuerza','Imagen']},
+          {p:'Absol',lv:49,t:['dark'],ab:'Presión',moves:['Golpe Aéreo','Avalancha','Danza Espada','Cuchillada']}
+        ]},
+        {id:'phoebe',name:'Alto Mando 2: Fátima (Fantasma)',cap:51,note:'Maldición, Rencor y Explosión.',team:[
+          {p:'Dusclops',lv:48,t:['ghost'],ab:'Presión',moves:['Puño Sombra','Protección','Maldición','Rayo Confuso']},
+          {p:'Banette',lv:49,t:['ghost'],ab:'Insomnio',moves:['Bola Sombra','Rencor','Fuego Fatuo','Finta']},
+          {p:'Sableye',lv:50,t:['dark','ghost'],ab:'Vista Lince',moves:['Bola Sombra','Tinieblas','Doble Equipo','Finta']},
+          {p:'Banette',lv:49,t:['ghost'],ab:'Insomnio',moves:['Bola Sombra','Psíquico','Rayo','Imagen']},
+          {p:'Dusclops',lv:51,t:['ghost'],ab:'Presión',moves:['Bola Sombra','Rayo Hielo','Avalancha','Terremoto']}
+        ]},
+        {id:'glacia',name:'Alto Mando 3: Nívea (Hielo)',cap:53,note:'Walrein con Frío Polar y Glalie con Explosión.',team:[
+          {p:'Sealeo',lv:50,t:['ice','water'],ab:'Sebo',moves:['Otra Vez','Golpe Cuerpo','Granizo','Bola Hielo']},
+          {p:'Glalie',lv:50,t:['ice'],ab:'Foco Interno',moves:['Pantalla Luz','Triturar','Viento Hielo','Granizo']},
+          {p:'Sealeo',lv:52,t:['ice','water'],ab:'Sebo',moves:['Atracción','Doble Filo','Ventisca','Granizo']},
+          {p:'Glalie',lv:52,t:['ice'],ab:'Foco Interno',moves:['Bola Sombra','Explosión','Granizo','Rayo Hielo']},
+          {p:'Walrein',lv:53,t:['ice','water'],ab:'Sebo',moves:['Surf','Golpe Cuerpo','Rayo Hielo','Frío Polar']}
+        ]},
+        {id:'drake',name:'Alto Mando 4: Dracón (Dragón)',cap:55,note:'Rayo Hielo domina; cuidado con Lanzallamas.',team:[
+          {p:'Shelgon',lv:52,t:['dragon'],ab:'Cabeza Roca',moves:['Avalancha','Protección','Garra Dragón','Doble Filo']},
+          {p:'Altaria',lv:54,t:['dragon','flying'],ab:'Cura Natural',moves:['Doble Filo','Dragoaliento','Danza Dragón','Golpe Aéreo']},
+          {p:'Kingdra',lv:53,t:['water','dragon'],ab:'Nado Rápido',moves:['Pantalla Humo','Pulso Dragón','Surf','Golpe Cuerpo']},
+          {p:'Flygon',lv:53,t:['ground','dragon'],ab:'Levitación',moves:['Lanzallamas','Triturar','Terremoto','Dragoaliento']},
+          {p:'Salamence',lv:55,t:['dragon','flying'],ab:'Intimidación',moves:['Lanzallamas','Avalancha','Garra Dragón','Triturar']}
+        ]},
+        {id:'wallace_champ',name:'Campeón: Plubio (Wallace)',cap:58,note:'Milotic con Recuperación y Rayo Hielo.',team:[
+          {p:'Wailord',lv:57,t:['water'],ab:'Velo Agua',moves:['Danza Lluvia','Salpicar','Doble Filo','Ventisca']},
+          {p:'Tentacruel',lv:55,t:['water','poison'],ab:'Cuerpo Puro',moves:['Tóxico','Hidrobomba','Bomba Lodo','Rayo Hielo']},
+          {p:'Ludicolo',lv:56,t:['water','grass'],ab:'Nado Rápido',moves:['Gigadrenado','Surf','Drenadoras','Doble Equipo']},
+          {p:'Whiscash',lv:56,t:['water','ground'],ab:'Despiste',moves:['Terremoto','Surf','Amnesia','Hiperrayo']},
+          {p:'Gyarados',lv:56,t:['water','flying'],ab:'Intimidación',moves:['Danza Dragón','Terremoto','Hiperrayo','Surf']},
+          {p:'Milotic',lv:58,t:['water'],ab:'Escama Especial',moves:['Recuperación','Surf','Rayo Hielo','Tóxico']}
+        ]}
+      ]
+    },
+    platinum:{
+      name:'Platino (Gen 4)', gen:4, verification:'verified',
+      leaders:[
+        {id:'roark',name:'1. Roco (Roca)',cap:14,note:'Cranidos pega muy fuerte.',team:[
+          {p:'Geodude',lv:12,t:['rock','ground'],ab:'Cabeza Roca / Robustez',moves:['Rizo Defensa','Trampa Rocas','Lanzarrocas']},
+          {p:'Onix',lv:12,t:['rock','ground'],ab:'Cabeza Roca / Robustez',moves:['Chirrido','Trampa Rocas','Lanzarrocas']},
+          {p:'Cranidos',lv:14,t:['rock'],ab:'Rompemoldes',moves:['Golpe Cabeza','Persecución','Malicioso']}
+        ]},
+        {id:'gardenia',name:'2. Gardenia (Planta)',cap:22,note:'Roserade con Hierba Lazo.',team:[
+          {p:'Turtwig',lv:19,t:['grass'],ab:'Espesura',moves:['Hierba Lazo','Hoja Afilada','Reflejo','Día Soleado']},
+          {p:'Cherrim',lv:19,t:['grass'],ab:'Don Floral',moves:['Hierba Lazo','Hoja Mágica','Drenadoras','Velo Sagrado']},
+          {p:'Roserade',lv:22,t:['grass','poison'],ab:'Cura Natural',moves:['Hierba Lazo','Hoja Mágica','Esporas','Paralizador']}
+        ]},
+        {id:'fantina',name:'3. Fantina (Fantasma)',cap:26,note:'Mismagius con Bola Sombra + Psíquico.',team:[
+          {p:'Duskull',lv:24,t:['ghost'],ab:'Levitación',moves:['Fuego Fatuo','Persecución','Sombra Vil','Rayo Confuso']},
+          {p:'Haunter',lv:24,t:['ghost','poison'],ab:'Levitación',moves:['Golpe Bajo','Garra Umbría','Hipnosis','Rayo Confuso']},
+          {p:'Mismagius',lv:26,t:['ghost'],ab:'Levitación',moves:['Bola Sombra','Psicorrayo','Hoja Mágica','Rayo Confuso']}
+        ]},
+        {id:'maylene',name:'4. Brega (Lucha)',cap:32,note:'Lucario con Puño Drenaje.',team:[
+          {p:'Meditite',lv:28,t:['fighting','psychic'],ab:'Energía Pura',moves:['Puño Drenaje','Confusión','Sorpresa','Detección']},
+          {p:'Machoke',lv:29,t:['fighting'],ab:'Agallas / Indefenso',moves:['Golpe Kárate','Fuerza','Avalancha','Puño Drenaje']},
+          {p:'Lucario',lv:32,t:['fighting','steel'],ab:'Impasible / Foco Interno',moves:['Puño Drenaje','Garra Metal','Ataque Óseo','Fuerza']}
+        ]},
+        {id:'wake',name:'5. Mananti (Agua)',cap:37,note:'Floatzel con Colmillo Hielo.',team:[
+          {p:'Gyarados',lv:33,t:['water','flying'],ab:'Intimidación',moves:['Salmuera','Colmillo Hielo','Cascada','Mordisco']},
+          {p:'Quagsire',lv:34,t:['water','ground'],ab:'Humedad / Absorbe Agua',moves:['Salmuera','Disparo Lodo','Bostezo','Avalancha']},
+          {p:'Floatzel',lv:37,t:['water'],ab:'Nado Rápido',moves:['Salmuera','Colmillo Hielo','Triturar','Acua Jet']}
+        ]},
+        {id:'byron',name:'6. Acerón (Acero)',cap:41,note:'Bastiodon es muro físico.',team:[
+          {p:'Magneton',lv:37,t:['electric','steel'],ab:'Imán / Robustez',moves:['Foco Resplandor','Rayo','Triataque','Eco Metálico']},
+          {p:'Steelix',lv:38,t:['steel','ground'],ab:'Cabeza Roca / Robustez',moves:['Terremoto','Colmillo Hielo','Foco Resplandor','Tormenta Arena']},
+          {p:'Bastiodon',lv:41,t:['rock','steel'],ab:'Robustez',moves:['Defensa Férrea','Represión Metal','Roca Afilada','Foco Resplandor']}
+        ]},
+        {id:'candice',name:'7. Inverna (Hielo)',cap:44,note:'Froslass bajo Granizo.',team:[
+          {p:'Sneasel',lv:40,t:['dark','ice'],ab:'Foco Interno / Vista Lince',moves:['Alud','Finta','Golpe Aéreo','Cuchillada']},
+          {p:'Piloswine',lv:40,t:['ice','ground'],ab:'Despiste / Manto Níveo',moves:['Alud','Terremoto','Granizo','Roca Afilada']},
+          {p:'Abomasnow',lv:42,t:['grass','ice'],ab:'Nevada',moves:['Alud','Mazazo','Foco Resplandor','Hidropulso']},
+          {p:'Froslass',lv:44,t:['ice','ghost'],ab:'Manto Níveo',moves:['Bola Sombra','Ventisca','Doble Equipo','Golpe Aéreo']}
+        ]},
+        {id:'volkner',name:'8. Lectro (Eléctrico)',cap:50,note:'Cobertura elemental en Electivire.',team:[
+          {p:'Jolteon',lv:46,t:['electric'],ab:'Absorbe Elec.',moves:['Onda Voltio','Ataque Rápido','Cola Férrea','Onda Trueno']},
+          {p:'Raichu',lv:46,t:['electric'],ab:'Elec. Estática',moves:['Onda Voltio','Onda Certera','Ataque Rápido','Doble Equipo']},
+          {p:'Luxray',lv:48,t:['electric'],ab:'Intimidación / Rivalidad',moves:['Colmillo Hielo','Colmillo Ígneo','Triturar','Onda Voltio']},
+          {p:'Electivire',lv:50,t:['electric'],ab:'Electromotor',moves:['Puño Trueno','Puño Fuego','Ataque Rápido','Giga Impacto']}
+        ]},
+        {id:'aaron',name:'Alto Mando 1: Alecrán (Bicho)',cap:53,note:'Fuego, Volador y Roca.',team:[
+          {p:'Yanmega',lv:49,t:['bug','flying'],ab:'Impulso',moves:['Zumbido','Tajo Aéreo','Ida y Vuelta','Doble Equipo']},
+          {p:'Scizor',lv:49,t:['bug','steel'],ab:'Experto',moves:['Cabeza Hierro','Tijera X','Tajo Umbrío','Ataque Rápido']},
+          {p:'Vespiquen',lv:50,t:['bug','flying'],ab:'Presión',moves:['Al Ataque','A Defender','Auxilio','Joya de Luz']},
+          {p:'Heracross',lv:51,t:['bug','fighting'],ab:'Agallas',moves:['Megacuerno','A Bocajarro','Tajo Umbrío','Roca Afilada']},
+          {p:'Drapion',lv:53,t:['poison','dark'],ab:'Armadura Batalla',moves:['Tijera X','Colmillo Veneno','Colmillo Hielo','Golpe Aéreo']}
+        ]},
+        {id:'bertha',name:'Alto Mando 2: Gaia (Tierra)',cap:55,note:'Agua y Planta.',team:[
+          {p:'Whiscash',lv:50,t:['water','ground'],ab:'Despiste',moves:['Tierra Viva','Acua Cola','Cabezazo Zen','Tormenta Arena']},
+          {p:'Gliscor',lv:53,t:['ground','flying'],ab:'Velo Arena',moves:['Terremoto','Colmillo Hielo','Colmillo Ígneo','Colmillo Rayo']},
+          {p:'Golem',lv:52,t:['rock','ground'],ab:'Cabeza Roca',moves:['Tormenta Arena','Terremoto','Puño Fuego','Puño Trueno']},
+          {p:'Hippowdon',lv:52,t:['ground'],ab:'Chorro Arena',moves:['Terremoto','Triturar','Roca Afilada','Bostezo']},
+          {p:'Rhyperior',lv:55,t:['ground','rock'],ab:'Roca Sólida',moves:['Terremoto','Romperrocas','Megacuerno','Alud']}
+        ]},
+        {id:'flint',name:'Alto Mando 3: Fausto (Fuego)',cap:57,note:'Agua y Tierra.',team:[
+          {p:'Houndoom',lv:52,t:['dark','fire'],ab:'Absorbe Fuego',moves:['Lanzallamas','Bomba Lodo','Pulso Umbrío','Día Soleado']},
+          {p:'Flareon',lv:55,t:['fire'],ab:'Absorbe Fuego',moves:['Sofoco','Giga Impacto','Ataque Rápido','Fuego Fatuo']},
+          {p:'Rapidash',lv:53,t:['fire'],ab:'Absorbe Fuego',moves:['Envite Ígneo','Rayo Solar','Bote','Día Soleado']},
+          {p:'Infernape',lv:55,t:['fire','fighting'],ab:'Mar Llamas',moves:['Envite Ígneo','Puño Trueno','Ultrapuño','Terremoto']},
+          {p:'Magmortar',lv:57,t:['fire'],ab:'Cuerpo Llama',moves:['Lanzallamas','Rayo','Rayo Solar','Hiperrayo']}
+        ]},
+        {id:'lucian',name:'Alto Mando 4: Delos (Psíquico)',cap:59,note:'Siniestro, Fantasma y Bicho.',team:[
+          {p:'Mr. Mime',lv:53,t:['psychic'],ab:'Insonorizar',moves:['Pantalla Luz','Reflejo','Psíquico','Rayo']},
+          {p:'Espeon',lv:55,t:['psychic'],ab:'Sincronía',moves:['Psíquico','Bola Sombra','Ataque Rápido','Doble Rayo']},
+          {p:'Bronzong',lv:54,t:['steel','psychic'],ab:'Levitación',moves:['Giro Bola','Terremoto','Psíquico','Paz Mental']},
+          {p:'Alakazam',lv:56,t:['psychic'],ab:'Sincronía',moves:['Psíquico','Energibola','Onda Certera','Recuperación']},
+          {p:'Gallade',lv:59,t:['psychic','fighting'],ab:'Impasible',moves:['Puño Drenaje','Psicocorte','Canto Hielo','Roca Afilada']}
+        ]},
+        {id:'cynthia',name:'Campeona: Cintia (Cynthia)',cap:62,note:'Rayo Hielo para Garchomp y Plan B para Spiritomb/Milotic.',team:[
+          {p:'Spiritomb',lv:58,t:['ghost','dark'],ab:'Presión',moves:['Pulso Umbrío','Psíquico','Viento Plata','Viento Aciago'],verified:'verified',note:'Verificado en Pokémon Platino: Viento Plata en lugar de Moflete (que no existía en Gen 4).'},
+          {p:'Roserade',lv:58,t:['grass','poison'],ab:'Cura Natural',moves:['Energibola','Bomba Lodo','Bola Sombra','Paranormal']},
+          {p:'Togekiss',lv:60,t:['normal','flying'],ab:'Dicha',moves:['Tajo Aéreo','Esfera Aural','Hidropulso','Onda Trueno']},
+          {p:'Lucario',lv:60,t:['fighting','steel'],ab:'Impasible',moves:['Esfera Aural','Pulso Dragón','Psíquico','Terremoto']},
+          {p:'Milotic',lv:58,t:['water'],ab:'Escama Especial',moves:['Surf','Rayo Hielo','Manto Espejo','Pulso Dragón']},
+          {p:'Garchomp',lv:62,t:['dragon','ground'],ab:'Velo Arena',moves:['Carga Dragón','Terremoto','Demolición','Giga Impacto']}
+        ]}
+      ]
+    },
+    hgss:{
+      name:'HeartGold / SoulSilver (Gen 4)', gen:4, verification:'verified',
+      leaders:[
+        {id:'falkner',name:'1. Pegaso (Volador)',cap:13,note:'Pidgeotto usa Respiro.',team:[
+          {p:'Pidgey',lv:9,t:['normal','flying'],ab:'Vista Lince / Tumbos',moves:['Placaje','Ataque Arena','Tornado']},
+          {p:'Pidgeotto',lv:13,t:['normal','flying'],ab:'Vista Lince / Tumbos',moves:['Placaje','Tornado','Respiro']}
+        ]},
+        {id:'bugsy',name:'2. Antón (Bicho)',cap:17,note:'Scyther con Ida y Vuelta.',team:[
+          {p:'Metapod',lv:15,t:['bug'],ab:'Mudar',moves:['Placaje']},
+          {p:'Kakuna',lv:15,t:['bug','poison'],ab:'Mudar',moves:['Picotazo Veneno']},
+          {p:'Scyther',lv:17,t:['bug','flying'],ab:'Enjambre / Experto',moves:['Ida y Vuelta','Ataque Rápido','Malicioso','Foco Energía']}
+        ]},
+        {id:'whitney',name:'3. Blanca (Normal)',cap:19,note:'Miltank con Desenrollar, Atracción y Batido.',team:[
+          {p:'Clefairy',lv:17,t:['normal'],ab:'Gran Encanto / Muro Mágico',moves:['Doble Bofetón','Metrónomo','Mímica','Otra Vez']},
+          {p:'Miltank',lv:19,t:['normal'],ab:'Intrépido / Sebo',moves:['Desenrollar','Atracción','Batido','Pisotón']}
+        ]},
+        {id:'morty',name:'4. Morti (Fantasma)',cap:25,note:'Gengar con Bola Sombra + Hipnosis.',team:[
+          {p:'Gastly',lv:21,t:['ghost','poison'],ab:'Levitación',moves:['Lengüetazo','Rencor','Mal de Ojo','Maldición']},
+          {p:'Haunter',lv:21,t:['ghost','poison'],ab:'Levitación',moves:['Hipnosis','Maldición','Sombra Vil','Golpe Bajo']},
+          {p:'Gengar',lv:25,t:['ghost','poison'],ab:'Levitación',moves:['Hipnosis','Bola Sombra','Mal de Ojo','Golpe Bajo']},
+          {p:'Haunter',lv:23,t:['ghost','poison'],ab:'Levitación',moves:['Hipnosis','Come Sueños','Mal de Ojo','Maldición']}
+        ]},
+        {id:'chuck',name:'5. Aníbal (Lucha)',cap:31,note:'Poliwrath con Puño Certero.',team:[
+          {p:'Primeape',lv:29,t:['fighting'],ab:'Espíritu Vital / Irascible',moves:['Malicioso','Golpe Kárate','Avalancha','Doble Equipo']},
+          {p:'Poliwrath',lv:31,t:['water','fighting'],ab:'Humedad / Absorbe Agua',moves:['Hipnosis','Puño Certero','Golpe Cuerpo','Surf']}
+        ]},
+        {id:'jasmine',name:'6. Yasmina (Acero)',cap:35,note:'Steelix tiene defensa física enorme.',team:[
+          {p:'Magnemite',lv:30,t:['electric','steel'],ab:'Imán / Robustez',moves:['Onda Trueno','Supersónico','Bomba Sónica','Rayo']},
+          {p:'Magnemite',lv:30,t:['electric','steel'],ab:'Imán / Robustez',moves:['Onda Trueno','Supersónico','Bomba Sónica','Rayo']},
+          {p:'Steelix',lv:35,t:['steel','ground'],ab:'Cabeza Roca / Robustez',moves:['Chirrido','Tormenta Arena','Avalancha','Cola Férrea']}
+        ]},
+        {id:'pryce',name:'7. Fredo (Hielo)',cap:34,note:'Piloswine es lento.',team:[
+          {p:'Seel',lv:30,t:['water'],ab:'Sebo',moves:['Golpe Cabeza','Viento Hielo','Descanso','Ronquido']},
+          {p:'Dewgong',lv:32,t:['water','ice'],ab:'Sebo',moves:['Rayo Aurora','Descanso','Sonámbulo','Golpe Cabeza']},
+          {p:'Piloswine',lv:34,t:['ice','ground'],ab:'Despiste / Manto Níveo',moves:['Viento Hielo','Bomba Fango','Amnesia','Ventisca']}
+        ]},
+        {id:'clair',name:'8. Débora (Dragón)',cap:41,note:'Kingdra con Hidropulso y Pulso Dragón.',team:[
+          {p:'Gyarados',lv:38,t:['water','flying'],ab:'Intimidación',moves:['Colmillo Hielo','Furia Dragón','Pulso Dragón','Mordisco']},
+          {p:'Dragonair',lv:38,t:['dragon'],ab:'Mudar',moves:['Onda Trueno','Acua Cola','Pulso Dragón','Atizar']},
+          {p:'Dragonair',lv:38,t:['dragon'],ab:'Mudar',moves:['Onda Trueno','Llamarada','Pulso Dragón','Atizar']},
+          {p:'Kingdra',lv:41,t:['water','dragon'],ab:'Nado Rápido / Francotirador',moves:['Hidropulso','Pulso Dragón','Pantalla Humo','Hiperrayo']}
+        ]},
+        {id:'will',name:'Alto Mando 1: Mento (Psíquico)',cap:42,note:'Siniestro, Fantasma y Eléctrico.',team:[
+          {p:'Xatu',lv:40,t:['psychic','flying'],ab:'Sincronía',moves:['Psíquico','Yo Primero','Rayo Confuso','Viento Aciago']},
+          {p:'Jynx',lv:41,t:['ice','psychic'],ab:'Despiste',moves:['Puño Hielo','Psíquico','Beso Amoroso','Doble Bofetón']},
+          {p:'Slowbro',lv:41,t:['water','psychic'],ab:'Despiste',moves:['Psíquico','Hidropulso','Amnesia','Maldición']},
+          {p:'Exeggutor',lv:41,t:['grass','psychic'],ab:'Clorofila',moves:['Psíquico','Bomba Huevo','Hipnosis','Reflejo']},
+          {p:'Xatu',lv:42,t:['psychic','flying'],ab:'Sincronía',moves:['Psíquico','Viento Aciago','Rayo Confuso','Tajo Aéreo']}
+        ]},
+        {id:'koga_hgss',name:'Alto Mando 2: Koga (Veneno)',cap:44,note:'Tóxico, Doble Equipo y Explosión.',team:[
+          {p:'Ariados',lv:40,t:['bug','poison'],ab:'Enjambre',moves:['Puya Nociva','Telaraña','Relevo','Doble Equipo']},
+          {p:'Forretress',lv:43,t:['bug','steel'],ab:'Robustez',moves:['Púas Tóxicas','Giro Bola','Explosión','Protección']},
+          {p:'Muk',lv:42,t:['poison'],ab:'Hedor',moves:['Lanza Mugre','Minimizar','Tóxico','Bomba Lodo']},
+          {p:'Venomoth',lv:41,t:['bug','poison'],ab:'Polvo Escudo',moves:['Psíquico','Tóxico','Viento Plata','Doble Equipo']},
+          {p:'Crobat',lv:44,t:['poison','flying'],ab:'Foco Interno',moves:['Tóxico','Doble Equipo','Colmillo Veneno','Ataque Ala']}
+        ]},
+        {id:'bruno_hgss',name:'Alto Mando 3: Bruno (Lucha)',cap:46,note:'Psíquico y Volador.',team:[
+          {p:'Hitmontop',lv:42,t:['fighting'],ab:'Intimidación',moves:['Anticipo','Velocidad Extrema','Contraataque','Excavar']},
+          {p:'Hitmonlee',lv:42,t:['fighting'],ab:'Flexibilidad',moves:['Patada Salto Alta','Patada Ígnea','Avalancha','Contoneo']},
+          {p:'Hitmonchan',lv:42,t:['fighting'],ab:'Vista Lince',moves:['Puño Trueno','Puño Hielo','Puño Fuego','Puño Bala']},
+          {p:'Onix',lv:43,t:['rock','ground'],ab:'Cabeza Roca',moves:['Terremoto','Avalancha','Bucle Arena','Dragoaliento']},
+          {p:'Machamp',lv:46,t:['fighting'],ab:'Indefenso',moves:['Puño Dinámico','Avalancha','Presa','Tajo Cruzado']}
+        ]},
+        {id:'karen',name:'Alto Mando 4: Karen (Siniestro)',cap:47,note:'Houndoom con Maquinación.',team:[
+          {p:'Umbreon',lv:42,t:['dark'],ab:'Sincronía',moves:['Rayo Confuso','Doble Equipo','Vendetta','Finta']},
+          {p:'Vileplume',lv:42,t:['grass','poison'],ab:'Clorofila',moves:['Paralizador','Danza Pétalo','Bomba Lodo','Bomba Ácida']},
+          {p:'Murkrow',lv:44,t:['dark','flying'],ab:'Insomnio',moves:['Finta','Picoteo','Remolino','Tornado']},
+          {p:'Gengar',lv:45,t:['ghost','poison'],ab:'Levitación',moves:['Onda Certera','Rencor','Lengüetazo','Mismo Destino']},
+          {p:'Houndoom',lv:47,t:['dark','fire'],ab:'Absorbe Fuego',moves:['Llamarada','Pulso Umbrío','Maquinación','Colmillo Ígneo']}
+        ]},
+        {id:'lance_hgss',name:'Campeón: Lance',cap:50,note:'Tres Dragonite con Enfado.',team:[
+          {p:'Gyarados',lv:46,t:['water','flying'],ab:'Intimidación',moves:['Cascada','Colmillo Hielo','Danza Dragón','Azote']},
+          {p:'Dragonite',lv:49,t:['dragon','flying'],ab:'Foco Interno',moves:['Trueno','Enfado','Hiperrayo','Velo Sagrado']},
+          {p:'Dragonite',lv:49,t:['dragon','flying'],ab:'Foco Interno',moves:['Ventisca','Enfado','Hiperrayo','Velo Sagrado']},
+          {p:'Aerodactyl',lv:48,t:['rock','flying'],ab:'Cabeza Roca',moves:['Avalancha','Colmillo Hielo','Triturar','Giga Impacto']},
+          {p:'Charizard',lv:48,t:['fire','flying'],ab:'Mar Llamas',moves:['Envite Ígneo','Tajo Aéreo','Garra Umbría','Garra Dragón']},
+          {p:'Dragonite',lv:50,t:['dragon','flying'],ab:'Foco Interno',moves:['Llamarada','Enfado','Hiperrayo','Velo Sagrado']}
+        ]}
+      ]
+    },
+    rs:{
+      name:'Rubí / Zafiro (Gen 3)', gen:3, verification:'partial',
+      versionNote:'Diferencias entre Rubí (Equipo Magma/Groudon) y Zafiro (Equipo Aqua/Kyogre). Campeón: Máximo Peñas (Steven).',
+      leaders:[
+        {id:'rs_roxanne',name:'1. Petra (Roca)',cap:15,verified:'verified',note:'En R/Z tiene 1 Geodude y 1 Nosepass (a diferencia de Esmeralda que tiene 2 Geodude).',team:[
+          {p:'Geodude',lv:14,t:['rock','ground'],ab:'Cabeza Roca / Robustez',moves:['Placaje','Rizo Defensa','Tumba Rocas']},
+          {p:'Nosepass',lv:15,t:['rock'],ab:'Robustez / Imán',moves:['Placaje','Fortaleza','Bloqueo','Tumba Rocas']}
+        ]},
+        {id:'rs_brawly',name:'2. Marcial (Lucha)',cap:18,verified:'verified',note:'En R/Z no tiene a Meditite (solo Machop y Makuhita).',team:[
+          {p:'Machop',lv:17,t:['fighting'],ab:'Agallas',moves:['Golpe Kárate','Patada Baja','Corpulencia','Malicioso']},
+          {p:'Makuhita',lv:18,t:['fighting'],ab:'Sebo / Agallas',moves:['Empujón','Tiro Vital','Corpulencia','Inversión']}
+        ]},
+        {id:'rs_wattson',name:'3. Erico (Eléctrico)',cap:23,verified:'verified',note:'En R/Z no tiene a Electrike ni Manectric; su as es Magneton Nv.23.',team:[
+          {p:'Magnemite',lv:22,t:['electric','steel'],ab:'Imán / Robustez',moves:['Supersónico','Onda Trueno','Bomba Sónica','Onda Voltio']},
+          {p:'Voltorb',lv:20,t:['electric'],ab:'Insonorizar / Elec. Estática',moves:['Chirrido','Desenrollar','Autodestrucción','Onda Voltio']},
+          {p:'Magneton',lv:23,t:['electric','steel'],ab:'Imán / Robustez',moves:['Supersónico','Onda Trueno','Bomba Sónica','Onda Voltio']}
+        ]},
+        {id:'rs_steven',name:'Campeón: Máximo (Steven)',cap:58,verified:'partial',note:'Campeón exclusivo de Rubí/Zafiro (en Esmeralda es Plubio). Equipo tipo Acero/Roca/Tierra.',team:[
+          {p:'Skarmory',lv:57,t:['steel','flying'],ab:'Vista Lince',moves:['Tóxico','Golpe Aéreo','Púas','Ala de Acero']},
+          {p:'Claydol',lv:55,t:['ground','psychic'],ab:'Levitación',moves:['Terremoto','Poder Pasado','Pantalla Luz','Reflejo']},
+          {p:'Aggron',lv:56,t:['steel','rock'],ab:'Robustez',moves:['Terremoto','Trueno','Rayo Solar','Cola Férrea']},
+          {p:'Cradily',lv:56,t:['rock','grass'],ab:'Ventosas',moves:['Gigadrenado','Poder Pasado','Rayo Confuso','Bomba Lodo']},
+          {p:'Armaldo',lv:56,t:['rock','bug'],ab:'Armadura Batalla',moves:['Hidropulso','Poder Pasado','Golpe Aéreo','Cuchillada']},
+          {p:'Metagross',lv:58,t:['steel','psychic'],ab:'Cuerpo Puro',moves:['Terremoto','Puño Meteoro','Psíquico','Hiperrayo']}
+        ]}
+      ]
+    },
+    dp:{
+      name:'Diamante / Perla (Gen 4)', gen:4, verification:'partial',
+      versionNote:'Diferencias frente a Platino: niveles más altos en la Liga y equipos distintos en gimnasios como Fantina (5.º) y Volkner.',
+      leaders:[
+        {id:'dp_roark',name:'1. Roco (Roca)',cap:14,verified:'verified',note:'Cranidos con Golpe Cabeza y Persecución.',team:[
+          {p:'Geodude',lv:12,t:['rock','ground'],ab:'Cabeza Roca / Robustez',moves:['Rizo Defensa','Trampa Rocas','Lanzarrocas']},
+          {p:'Onix',lv:12,t:['rock','ground'],ab:'Cabeza Roca / Robustez',moves:['Chirrido','Trampa Rocas','Lanzarrocas']},
+          {p:'Cranidos',lv:14,t:['rock'],ab:'Rompemoldes',moves:['Golpe Cabeza','Persecución','Malicioso']}
+        ]},
+        {id:'dp_cynthia',name:'Campeona: Cintia (D/P)',cap:66,verified:'verified',note:'En Diamante/Perla Garchomp es Nv.66 (en Platino es Nv.62) y tiene Gastrodon en lugar de Togekiss.',team:[
+          {p:'Spiritomb',lv:61,t:['ghost','dark'],ab:'Presión',moves:['Pulso Umbrío','Psíquico','Viento Plata','Embargo']},
+          {p:'Roserade',lv:60,t:['grass','poison'],ab:'Cura Natural',moves:['Energibola','Bomba Lodo','Bola Sombra','Paranormal']},
+          {p:'Gastrodon',lv:60,t:['water','ground'],ab:'Viscosidad',moves:['Agua Lodosa','Terremoto','Roca Afilada','Bomba Lodo']},
+          {p:'Lucario',lv:63,t:['fighting','steel'],ab:'Impasible',moves:['Esfera Aural','Pulso Dragón','Psíquico','Terremoto']},
+          {p:'Milotic',lv:63,t:['water'],ab:'Escama Especial',moves:['Surf','Rayo Hielo','Manto Espejo','Acua Aro']},
+          {p:'Garchomp',lv:66,t:['dragon','ground'],ab:'Velo Arena',moves:['Carga Dragón','Terremoto','Demolición','Giga Impacto']}
+        ]}
+      ]
+    },
+    bw:{
+      name:'Negro / Blanco (Gen 5)', gen:5, verification:'pending',
+      versionNote:'Datos base pendientes de carga completa de equipos de Teselia. Se muestran solo datos estructurales verificados.',
+      leaders:[
+        {id:'bw_cheren_note',name:'Gimnasios de Teselia (Pendiente)',cap:14,verified:'pending',note:'Edición registrada en Pokemalos v1.5. No se inventan movimientos ni equipos sin verificación completa.',team:[]}
+      ]
+    },
+    b2w2:{
+      name:'Negro 2 / Blanco 2 (Gen 5)', gen:5, verification:'pending',
+      versionNote:'Edición registrada en Pokemalos v1.5. Pendiente de verificación de equipos y diferencias de Modo Desafío.',
+      leaders:[
+        {id:'b2w2_pending',name:'Gimnasios de B2/W2 (Pendiente)',cap:13,verified:'pending',note:'No se muestran equipos inventados. Podés usar el Asistente, Calculadora y Rutas con tu propio equipo.',team:[]}
+      ]
+    },
+    xy:{
+      name:'X / Y (Gen 6)', gen:6, verification:'pending',
+      versionNote:'Generación 6: se activa el tipo Hada y la tabla de tipos actualizada. Equipos de Kalos pendientes de verificación detallada.',
+      leaders:[
+        {id:'xy_pending',name:'Gimnasios de Kalos (Pendiente)',cap:12,verified:'pending',note:'Tabla de tipos Gen 6 (con tipo Hada) completamente activa.',team:[]}
+      ]
+    },
+    oras:{
+      name:'Rubí Omega / Zafiro Alfa (Gen 6)', gen:6, verification:'pending',
+      versionNote:'Generación 6 (tipo Hada activo). Remakes de Hoenn pendientes de verificación completa de equipos y Megaevoluciones.',
+      leaders:[
+        {id:'oras_pending',name:'Gimnasios de ORAS (Pendiente)',cap:14,verified:'pending',note:'Tabla de tipos Gen 6 activa.',team:[]}
+      ]
+    },
+    sm:{
+      name:'Sol / Luna (Gen 7)', gen:7, verification:'pending',
+      versionNote:'Generación 7: Pruebas insulares y Kahunas de Alola. Datos pendientes de verificación.',
+      leaders:[
+        {id:'sm_pending',name:'Pruebas de Alola (Pendiente)',cap:15,verified:'pending',note:'Tabla de tipos Gen 7 activa.',team:[]}
+      ]
+    },
+    usum:{
+      name:'Ultrasol / Ultraluna (Gen 7)', gen:7, verification:'pending',
+      versionNote:'Generación 7: Incluye Ultra-Necrozma como combate especial. Pendiente de verificación completa.',
+      leaders:[
+        {id:'usum_pending',name:'Pruebas de USUM (Pendiente)',cap:15,verified:'pending',note:'Tabla de tipos Gen 7 activa.',team:[]}
+      ]
+    },
+    swsh:{
+      name:'Espada / Escudo (Gen 8)', gen:8, verification:'pending',
+      versionNote:'Generación 8: Gimnasios de Galar con diferencias entre Espada (Bea/Gordie) y Escudo (Allister/Melony).',
+      leaders:[
+        {id:'swsh_pending',name:'Gimnasios de Galar (Pendiente)',cap:20,verified:'pending',note:'Tabla de tipos Gen 8 activa.',team:[]}
+      ]
+    },
+    bdsp:{
+      name:'Diamante Brillante / Perla Reluciente (Gen 8)', gen:8, verification:'pending',
+      versionNote:'Generación 8: Remakes de Sinnoh con objetos competitivos y EVs/IVs en la Liga Pokémon.',
+      leaders:[
+        {id:'bdsp_pending',name:'Liga de Sinnoh BDSP (Pendiente)',cap:66,verified:'pending',note:'Tabla de tipos Gen 8 activa.',team:[]}
+      ]
+    },
+    sv:{
+      name:'Escarlata / Púrpura (Gen 9)', gen:9, verification:'pending',
+      versionNote:'Generación 9: Región de Paldea (Camino de la Victoria, Senda Legendaria y Vía Stardust).',
+      leaders:[
+        {id:'sv_pending',name:'Gimnasios de Paldea (Pendiente)',cap:15,verified:'pending',note:'Tabla de tipos Gen 9 activa.',team:[]}
+      ]
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  const API = 'https://pokeapi.co/api/v2';
+  const DATA = window.POKEMALOS_DATA;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function showError(msg) {
+    const b = $('errorBanner'), t = $('errorBannerText');
+    if (b && t) { t.textContent = msg; b.classList.remove('hidden'); }
+  }
+  window.onerror = (msg) => { if (msg) showError('Error detectado: ' + msg); return false; };
+  $('closeErrorBanner')?.addEventListener('click', () => $('errorBanner').classList.add('hidden'));
+
+  let toastTimer = null;
+  function showToast(msg, kind='') {
+    const t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show ' + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = 'toast'; }, 2800);
+  }
+  const notify = showToast;
+
+  const STORE = {
+    team: 'pokemalos_team_v1',
+    box: 'pokemalos_box_v1',
+    grave: 'pokemalos_grave_v1',
+    routes: 'pokemalos_routes_v1',
+    items: 'pokemalos_items_v1',
+    nuz: 'pokemalos_nuzlocke_v1',
+    rules: 'pokemalos_nuz_rules_v1',
+    game: 'pokemalos_game_v1',
+    leader: 'pokemalos_leader_v1',
+    moves: 'pokemalos_move_cache_v1',
+    abilities: 'pokemalos_ab_cache_v1',
+    evo: 'pokemalos_evo_cache_v1'
+  };
+  const STORE_CUSTOM_CAP = 'pokemalos_custom_cap_v1';
+  let customLevelCap = lsGet(STORE_CUSTOM_CAP, null);
+
+  function lsGet(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  const typeColors = {
+    normal:'#b7b3a8',fire:'#ff9b62',water:'#76baff',electric:'#f4d35e',grass:'#83c987',
+    ice:'#9de3e8',fighting:'#df8b78',poison:'#b88bd0',ground:'#d7b47a',flying:'#a9b8ed',
+    psychic:'#f28fb1',bug:'#b5c96b',rock:'#c8b78a',ghost:'#9b91cf',dragon:'#8e9df2',
+    dark:'#9b8b82',steel:'#aebdca',fairy:'#e9a9d0'
+  };
+  const typeList = Object.keys(typeColors);
+  const typeEsNames = {
+    normal:'Normal',fire:'Fuego',water:'Agua',electric:'Eléctrico',grass:'Planta',
+    ice:'Hielo',fighting:'Lucha',poison:'Veneno',ground:'Tierra',flying:'Volador',
+    psychic:'Psíquico',bug:'Bicho',rock:'Roca',ghost:'Fantasma',dragon:'Dragón',
+    dark:'Siniestro',steel:'Acero',fairy:'Hada'
+  };
+  const typeIcons = {
+    normal:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="3.5"/></svg>',
+    fire:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2C13 6 18 8.5 18 14a6 6 0 1 1-12 0c0-2.6 1.3-4.9 3-6.5-.2 1.8.6 3.1 1.7 3.6C10.5 7.7 11.4 4.8 12.5 2z"/></svg>',
+    water:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C12 2.5 6 9.5 6 14.5a6 6 0 0 0 12 0c0-5-6-12-6-12z"/></svg>',
+    electric:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13H11l-1 9 9.5-11H13l1-9z"/></svg>',
+    grass:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 4.5C13 4.5 6.5 7.5 5 14c-.4 1.8-.3 3.5.1 5 1.5.4 3.2.5 5 .1 6.5-1.5 9.5-8 9.4-14.6zM7.5 16.5l7-7" stroke="#0b1020" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    ice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>',
+    fighting:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 9a2 2 0 0 1 4 0v1h1V8a2 2 0 1 1 4 0v2h1a2 2 0 0 1 2 2v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4a2 2 0 0 1 2-2h1V9z"/></svg>',
+    poison:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a7 7 0 0 0-5 11.9V18a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-3.1A7 7 0 0 0 12 3zm-2.5 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>',
+    ground:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 18h20L16 8l-3.5 5L9.5 9 2 18z"/></svg>',
+    flying:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 5c-4.5 1-8.2 3.2-10.8 6.4L7 10l-4 3.5 4.2 1.8L9 19.5l3.5-4-1.4-3.2C14.3 9.7 17.4 7.3 21 5z"/></svg>',
+    psychic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
+    bug:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5l-2-2m8 2l2-2M12 7a4 4 0 0 0-4 4v4a4 4 0 0 0 8 0v-4a4 4 0 0 0-4-4zm-6 5h2m8 0h2m-11 4l-2 2m11-2l2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    rock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h10l5 7-6 9H8l-6-9 5-7z"/></svg>',
+    ghost:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a7 7 0 0 0-7 7v9l2.5-2 2.5 2 2-2 2 2 2.5-2L19 19v-9a7 7 0 0 0-7-7zm-2.5 8a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></svg>',
+    dragon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l3-9 5 4 5-6 3 11-5-2-3 3-3-3-5 2z"/></svg>',
+    dark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 15.5A7.5 7.5 0 0 1 9 4.2a8 8 0 1 0 10.8 10.8 7.5 7.5 0 0 1-3.3.5z"/></svg>',
+    steel:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2zm0 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/></svg>',
+    fairy:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.6h7.6L12 2z"/></svg>'
+  };
+  const statNames = {hp:'PS',attack:'Ataque',defense:'Defensa','special-attack':'At. Esp.','special-defense':'Def. Esp.',speed:'Velocidad'};
+
+  const typeChart = {
+    normal:{d:[],h:['rock','steel'],n:['ghost']},
+    fire:{d:['grass','ice','bug','steel'],h:['fire','water','rock','dragon'],n:[]},
+    water:{d:['fire','ground','rock'],h:['water','grass','dragon'],n:[]},
+    electric:{d:['water','flying'],h:['electric','grass','dragon'],n:['ground']},
+    grass:{d:['water','ground','rock'],h:['fire','grass','poison','flying','bug','dragon','steel'],n:[]},
+    ice:{d:['grass','ground','flying','dragon'],h:['fire','water','ice','steel'],n:[]},
+    fighting:{d:['normal','ice','rock','dark','steel'],h:['poison','flying','psychic','bug','fairy'],n:['ghost']},
+    poison:{d:['grass','fairy'],h:['poison','ground','rock','ghost'],n:['steel']},
+    ground:{d:['fire','electric','poison','rock','steel'],h:['grass','bug'],n:['flying']},
+    flying:{d:['grass','fighting','bug'],h:['electric','rock','steel'],n:[]},
+    psychic:{d:['fighting','poison'],h:['psychic','steel'],n:['dark']},
+    bug:{d:['grass','psychic','dark'],h:['fire','fighting','poison','flying','ghost','steel','fairy'],n:[]},
+    rock:{d:['fire','ice','flying','bug'],h:['fighting','ground','steel'],n:[]},
+    ghost:{d:['psychic','ghost'],h:['dark'],n:['normal']},
+    dragon:{d:['dragon'],h:['steel'],n:['fairy']},
+    dark:{d:['psychic','ghost'],h:['fighting','dark','fairy'],n:[]},
+    steel:{d:['ice','rock','fairy'],h:['fire','water','electric','steel'],n:[]},
+    fairy:{d:['fighting','dragon','dark'],h:['fire','poison','steel'],n:[]}
+  };
+
+  const GEN3_PHYSICAL_TYPES = ['normal','fighting','poison','ground','flying','bug','rock','ghost','steel'];
+
+  let allPokemon = [], allMoves = [], current = null;
+  let team = lsGet(STORE.team, []);
+  let box = lsGet(STORE.box, []);
+  let grave = lsGet(STORE.grave, []);
+  let routesState = lsGet(STORE.routes, {});
+  let itemsState = lsGet(STORE.items, {});
+  let rulesState = lsGet(STORE.rules, { dupes:true, shiny:true, levelCap:true });
+  if (!Array.isArray(team)) team = [];
+  if (!Array.isArray(box)) box = [];
+  if (!Array.isArray(grave)) grave = [];
+  if (!routesState || typeof routesState !== 'object') routesState = {};
+  if (!itemsState || typeof itemsState !== 'object') itemsState = {};
+  let modalFetched = null;
+  let modalMovesByFilter = { learnable: [], gen3: [], gen4: [] };
+
+  const moveCacheObj = lsGet(STORE.moves, {});
+  const abilityCacheObj = lsGet(STORE.abilities, {});
+  const evoCacheObj = lsGet(STORE.evo, {});
+  const spriteCache = new Map();
+
+  function getSelectedGen() {
+    const gKey = $('gameSelect')?.value || lsGet(STORE.game, 'frlg');
+    return DATA.gamesDB[gKey]?.gen || 4;
+  }
+
+  function getActiveTypeList() {
+    const gen = getSelectedGen();
+    return typeList.filter(t => {
+      if (t === 'fairy' && gen < 6) return false;
+      if ((t === 'dark' || t === 'steel') && gen < 2) return false;
+      return true;
+    });
+  }
+
+  function dmgMult(atk, defTypes) {
+    const activeSet = new Set(getActiveTypeList());
+    if (!activeSet.has(atk)) return 1;
+    const rel = typeChart[atk] || {d:[],h:[],n:[]};
+    let m = 1;
+    (defTypes || []).forEach(dt => {
+      if (!activeSet.has(dt)) return;
+      if (rel.n.includes(dt)) m = 0;
+      else if (rel.d.includes(dt)) m *= 2;
+      else if (rel.h.includes(dt)) m *= 0.5;
+    });
+    return m;
+  }
+
+  function getAbilityTypeModifier(atk, abilityText) {
+    const ab = String(abilityText || '').toLowerCase();
+    if (!ab) return { mult: 1, reason: '' };
+    if (atk === 'ground' && /levitaci[oó]n|levitate/.test(ab)) return { mult: 0, reason: 'Levitación' };
+    if (atk === 'water' && /absorbe agua|water absorb|colector|storm drain|piel seca|dry skin/.test(ab)) return { mult: 0, reason: 'inmunidad a Agua' };
+    if (atk === 'fire' && /absorbe fuego|flash fire/.test(ab)) return { mult: 0, reason: 'Absorbe Fuego' };
+    if (atk === 'electric' && /absorbe elec|volt absorb|pararrayos|lightning rod|electromotor|motor drive/.test(ab)) return { mult: 0, reason: 'inmunidad a Eléctrico' };
+    if (atk === 'grass' && /herb[ií]voro|sap sipper/.test(ab)) return { mult: 0, reason: 'Herbívoro' };
+    if ((atk === 'fire' || atk === 'ice') && /\bsebo\b|thick fat/.test(ab)) return { mult: 0.5, reason: 'Sebo' };
+    if (atk === 'fire' && /piel seca|dry skin/.test(ab)) return { mult: 1.25, reason: 'Piel Seca' };
+    return { mult: 1, reason: '' };
+  }
+
+  function effectiveDmgMult(atk, defTypes, defAbility = '') {
+    const base = dmgMult(atk, defTypes);
+    if (base === 0) return 0;
+    const mod = getAbilityTypeModifier(atk, defAbility);
+    return base * mod.mult;
+  }
+
+  function getMoveCategoryForGen(info) {
+    if (!info || info.cls === 'status') return 'status';
+    if (getSelectedGen() <= 3) return GEN3_PHYSICAL_TYPES.includes(info.type) ? 'physical' : 'special';
+    return info.cls;
+  }
+
+  function toPokeSlug(name) {
+    return String(name || '').trim().toLowerCase().replace(/['.’]/g, '').replace(/\s+/g, '-');
+  }
+
+  function sanitizeMember(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const name = String(raw.name || '').trim();
+    if (!name) return null;
+    const types = Array.isArray(raw.types) ? raw.types.filter(t => typeList.includes(String(t))).slice(0, 2) : ['normal'];
+    const level = Math.min(100, Math.max(1, parseInt(raw.level, 10) || 1));
+    const moves = Array.isArray(raw.moves) ? raw.moves.map(m => String(m || '').trim()).filter(Boolean).slice(0, 4) : [];
+    return {
+      name, nickname: String(raw.nickname || '').trim(), level,
+      types: types.length ? types : ['normal'],
+      ability: String(raw.ability || '').trim(), item: String(raw.item || '').trim(),
+      moves, sprite: String(raw.sprite || ''), stats: Array.isArray(raw.stats) ? raw.stats : [],
+      fainted: !!raw.fainted
+    };
+  }
+
+  function typeTag(t) {
+    const icon = typeIcons[t] || '';
+    const label = typeEsNames[t] || t;
+    return `<span class="type" style="background:${typeColors[t] || '#ccd5e1'}">${icon}${esc(label)}</span>`;
+  }
+
+  function statScore(p, n) { return p.stats?.find(s => s.stat.name === n)?.base_stat || 0; }
+
+  function classify(p) {
+    const a = statScore(p,'attack'), sa = statScore(p,'special-attack'), d = statScore(p,'defense'),
+          sd = statScore(p,'special-defense'), hp = statScore(p,'hp'), sp = statScore(p,'speed');
+    const moves = (p.moves || []).map(x => typeof x === 'string' ? x.toLowerCase() : x.move.name);
+    const supportWords = ['stealth-rock','spikes','toxic-spikes','sticky-web','defog','rapid-spin','reflect','light-screen','wish','thunder-wave','will-o-wisp','toxic','tailwind','recover','roost','protect','encore','taunt'];
+    const setup = ['swords-dance','dragon-dance','nasty-plot','calm-mind','quiver-dance','bulk-up','agility','shell-smash'];
+    const roles = [];
+    if (sp >= 85 && (a >= 95 || sa >= 95)) roles.push(a >= sa ? 'Physical Sweeper' : 'Special Sweeper');
+    if ((a >= 120 || sa >= 120) && sp < 85) roles.push('Wallbreaker');
+    if (hp + d + sd >= 275) roles.push('Tank');
+    if (d >= 105 && hp >= 75) roles.push('Physical Wall');
+    if (sd >= 105 && hp >= 75) roles.push('Special Wall');
+    if (moves.some(m => supportWords.includes(m))) roles.push('Support');
+    if (moves.some(m => setup.includes(m)) && (a >= 80 || sa >= 80)) roles.push('Setup Sweeper');
+    if (moves.some(m => ['u-turn','volt-switch','parting-shot','flip-turn'].includes(m)) || (p.types || []).includes('flying')) roles.push('Pivot');
+    if (sp >= 105 || moves.some(m => ['extreme-speed','aqua-jet','bullet-punch','ice-shard','sucker-punch'].includes(m))) roles.push('Revenge Killer');
+    if (moves.some(m => ['stealth-rock','spikes','toxic-spikes'].includes(m))) roles.push('Hazard Setter');
+    if (moves.some(m => ['rapid-spin','defog'].includes(m))) roles.push('Hazard Remover');
+    if (moves.some(m => ['taunt','trick','toxic'].includes(m)) && (hp + d + sd >= 240)) roles.push('Stallbreaker');
+    if (!roles.length) roles.push('Versátil');
+    return [...new Set(roles)];
+  }
+
+  function makeTrainerSvgDataUri(initials, color) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="14" fill="#0d1526"/><rect x="4" y="4" width="72" height="72" rx="11" fill="none" stroke="${color}" stroke-width="3"/><circle cx="40" cy="30" r="14" fill="${color}" fill-opacity="0.25" stroke="${color}" stroke-width="2"/><path d="M18 68c2-14 12-20 22-20s20 6 22 20" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2"/><text x="40" y="46" text-anchor="middle" fill="#eef3ff" font-family="system-ui,sans-serif" font-weight="900" font-size="22">${initials}</text></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  async function api(path) {
+    const r = await fetch(API + path);
+    if (!r.ok) throw new Error('Error API ' + r.status);
+    return r.json();
+  }
+
+  function collectChainNames(node, out) {
+    if (!node) return;
+    if (node.species?.name) out.push(node.species.name.toLowerCase());
+    if (Array.isArray(node.evolves_to)) node.evolves_to.forEach(c => collectChainNames(c, out));
+  }
+
+  async function getEvoFamily(name) {
+    const slug = toPokeSlug(name);
+    if (!slug) return [];
+    if (evoCacheObj[slug]) return evoCacheObj[slug];
+    try {
+      const sp = await api('/pokemon-species/' + encodeURIComponent(slug));
+      const chainUrl = sp.evolution_chain?.url;
+      if (!chainUrl) return [slug];
+      const r = await fetch(chainUrl);
+      if (!r.ok) return [slug];
+      const chainData = await r.json();
+      const names = [];
+      collectChainNames(chainData.chain, names);
+      const unique = [...new Set(names)];
+      unique.forEach(n => { evoCacheObj[n] = unique; });
+      lsSet(STORE.evo, evoCacheObj);
+      return unique;
+    } catch { return [slug]; }
+  }
+
+  function findDuplicateFamilyInfo(pokeName, excludeRouteName, gKey) {
+    if (!rulesState.dupes) return null;
+    const slug = toPokeSlug(pokeName);
+    if (!slug) return null;
+    const fam = evoCacheObj[slug] || [slug];
+    const ownedPool = [...team, ...box, ...grave].map(p => toPokeSlug(p.name));
+    const ownedHit = fam.find(n => ownedPool.includes(n));
+    if (ownedHit) return { source: 'tu equipo/Caja/Cementerio', match: ownedHit };
+    const gState = routesState[gKey] || {};
+    for (const [rName, st] of Object.entries(gState)) {
+      if (rName === excludeRouteName) continue;
+      if (st?.status === 'captured' && st.pokemon) {
+        const rs = toPokeSlug(st.pokemon);
+        if (fam.includes(rs)) return { source: rName, match: st.pokemon };
+      }
+    }
+    return null;
+  }
+
+  function syncNuzUI() {
+    const on = !!$('nuzlockeToggle')?.checked;
+    const st = $('nuzStatus');
+    if (st) { st.textContent = on ? 'ACTIVO' : 'OFF'; st.style.color = on ? 'var(--green)' : 'var(--muted)'; }
+    if ($('ruleDupes')) $('ruleDupes').checked = !!rulesState.dupes;
+    if ($('ruleShiny')) $('ruleShiny').checked = !!rulesState.shiny;
+    if ($('ruleLevelCap')) $('ruleLevelCap').checked = !!rulesState.levelCap;
+  }
+
+  function switchTab(tab) {
+    ['dex','roles','builder','types','team','routes','battles'].forEach(k => {
+      const el = $(k + 'View');
+      if (el) el.classList.toggle('hidden', k !== tab);
+    });
+    document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('primary', x.dataset.tab === tab));
+    if (tab === 'battles') renderBattleAdvice();
+    if (tab === 'routes') renderRoutes();
+  }
+
+  function getEffectiveLevelCap() {
+    if (customLevelCap && Number(customLevelCap) >= 1 && Number(customLevelCap) <= 100) {
+      return { cap: Number(customLevelCap), source: 'Cap personalizado' };
+    }
+    const info = getSelectedLeaderCap();
+    return info ? { cap: info.cap, source: info.name } : { cap: null, source: '' };
+  }
+
+  function getRoleJustification(p) {
+    const hasStats = Array.isArray(p.stats) && p.stats.length > 0;
+    const roles = classify(p);
+    const reasons = [];
+    const hp = statScore(p, 'hp'), atk = statScore(p, 'attack'), def = statScore(p, 'defense');
+    const spa = statScore(p, 'special-attack'), spd = statScore(p, 'special-defense'), spe = statScore(p, 'speed');
+    if (hasStats) {
+      reasons.push(`base PS ${hp}/Atk ${atk}/Def ${def}/SpA ${spa}/SpD ${spd}/Vel ${spe}`);
+    } else {
+      reasons.push('sin stats base verificadas (estimación por tipos/movimientos)');
+    }
+    if (p.ability) reasons.push(`hab. ${p.ability}`);
+    if (p.item) reasons.push(`obj. ${p.item}`);
+    if (p.moves?.length) reasons.push(`movs: ${p.moves.join(', ')}`);
+    return { roles, text: reasons.join(' · '), hasStats };
+  }
+
+  function renderCoachReport() {
+    const el = $('coachReport');
+    if (!el) return;
+    const active = team.filter(p => !p.fainted);
+    const gen = getSelectedGen();
+    const activeTypes = getActiveTypeList();
+    const gKey = $('gameSelect')?.value || lsGet(STORE.game, 'frlg');
+    const gObj = DATA.gamesDB[gKey] || DATA.gamesDB.frlg;
+    const leader = gObj.leaders.find(l => l.id === ($('leaderSelect')?.value || lsGet(STORE.leader, gObj.leaders[0]?.id))) || gObj.leaders[0];
+    const capInfo = getEffectiveLevelCap();
+
+    if (!active.length) {
+      const boxHint = box.length ? ` Tenés ${box.length} Pokémon vivos en Caja (${box.slice(0,3).map(x=>x.name).join(', ')}) que podés subir al equipo.` : '';
+      const graveHint = grave.length ? ` Los ${grave.length} caído(s) en Cementerio están excluidos.` : '';
+      el.innerHTML = `<div class="note warn"><b>Sin integrantes activos.</b>${esc(boxHint)}${esc(graveHint)}</div>`;
+      return;
+    }
+
+    const good = [];
+    const namesLower = active.map(p => toPokeSlug(p.name));
+    if (namesLower.includes('gyarados') && namesLower.includes('swampert')) {
+      good.push('Núcleo Gyarados + Swampert: Gyarados (Agua/Volador) es inmune a Tierra y Swampert (Agua/Tierra) es inmune a Eléctrico; ojo, Swampert tiene 4× a Planta y Gyarados 4× a Eléctrico.');
+    }
+    const immTypes = activeTypes.filter(atk => active.some(p => effectiveDmgMult(atk, p.types || [], p.ability) === 0));
+    if (immTypes.length) good.push(`Inmunidades activas (${immTypes.map(t => typeEsNames[t]).join(', ')}) para absorber ataques sin daño directo.`);
+    const physCount = active.filter(p => classify(p).some(r => r.includes('Physical') || r === 'Wallbreaker')).length;
+    const specCount = active.filter(p => classify(p).some(r => r.includes('Special'))).length;
+    if (physCount && specCount) good.push(`Doble eje ofensivo (${physCount} físico/s y ${specCount} especial/es) para no depender de un solo lado defensivo.`);
+    if (!good.length) good.push(`Equipo de ${active.length} integrantes en ${gObj.name} (Gen ${gen}) con base para rotar según el cruce.`);
+
+    const missing = [];
+    const sharedWeak = [];
+    activeTypes.forEach(atk => {
+      const w = active.filter(p => effectiveDmgMult(atk, p.types || [], p.ability) > 1);
+      if (w.length >= 2) sharedWeak.push(`${typeEsNames[atk]} (${w.length}/${active.length})`);
+    });
+    if (sharedWeak.length) missing.push(`Debilidades compartidas: ${sharedWeak.join(', ')}.`);
+    const coveredByStab = new Set();
+    active.forEach(p => (p.types || []).forEach(t => activeTypes.forEach(def => { if (dmgMult(t, [def]) >= 2) coveredByStab.add(def); })));
+    const uncovered = activeTypes.filter(def => !coveredByStab.has(def));
+    if (uncovered.length) missing.push(`Sin STAB 2× verificado contra: ${uncovered.slice(0,5).map(t => typeEsNames[t]).join(', ')}.`);
+    if (capInfo.cap) {
+      const over = active.filter(p => p.level > capInfo.cap);
+      if (over.length && rulesState.levelCap) missing.push(`Sobre el Level Cap (${capInfo.cap}): ${over.map(p => `${p.name} Nv.${p.level}`).join(', ')}.`);
+    }
+    const hasTank = active.some(p => classify(p).some(r => r.includes('Tank') || r.includes('Wall')));
+    if (!hasTank) missing.push('No hay un Tank/Wall claro en el equipo activo.');
+
+    const roleLines = active.map(p => {
+      const j = getRoleJustification(p);
+      return `<li><b>${esc(p.nickname ? `${p.nickname} (${p.name})` : p.name)}</b> (Nv.${p.level}) → <b>${esc(j.roles.join(', '))}</b>: ${esc(j.text)}</li>`;
+    }).join('');
+
+    const recs = [];
+    if (uncovered.includes('grass') || sharedWeak.some(s => s.startsWith('Planta'))) {
+      recs.push('Sumar cobertura Fuego, Volador, Bicho o Veneno (verificando disponibilidad real en tu edición) para frenar tipos Planta.');
+    }
+    if (uncovered.includes('electric') || sharedWeak.some(s => s.startsWith('Eléctrico'))) {
+      recs.push('Apoyarte en un tipo Tierra o inmunidad eléctrica (ej. Pararrayos/Absorbe Elec.) para castigar ataques Eléctricos.');
+    }
+    const noMoves = active.filter(p => !p.moves || !p.moves.length);
+    if (noMoves.length) recs.push(`Completar movimientos equipados en ${noMoves.map(p=>p.name).join(', ')} para evaluar cobertura real y categoría Gen ${gen}.`);
+    if (box.length) recs.push(`Alternativas vivas en Caja (no en equipo actual): ${box.slice(0,3).map(p=>`${p.name} (Nv.${p.level||1})`).join(', ')}.`);
+    if (!recs.length) recs.push('Mantener rotación por cruce y verificar precisión/PP antes del próximo combate.');
+
+    const leaderCounters = leader ? leader.team.map(r => `${r.p} (Nv.${r.lv})`).join(', ') : '';
+    const conclusion = `Evaluación (${gObj.name}, Gen ${gen}): ${sharedWeak.length ? 'el equipo es viable pero exige control estricto de cambios por debilidades compartidas' : 'estructura defensiva relativamente sana'}. Próximo objetivo: <b>${esc(leader?.name || 'Gimnasio')}</b> (Cap Nv.${capInfo.cap || leader?.cap || '—'}) · Rivales: ${esc(leaderCounters)}.`;
+
+    el.innerHTML = `
+      <div class="coach-grid">
+        <div class="coach-box good"><h4>A. Lo que funciona bien</h4><ul class="coach-list">${good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div class="coach-box ${missing.length ? 'warn' : 'good'}"><h4>B. Lo que le falta y amenazas</h4><ul class="coach-list">${missing.length ? missing.map(x=>`<li>${esc(x)}</li>`).join('') : '<li>Sin carencias críticas detectadas con los datos actuales.</li>'}</ul></div>
+      </div>
+      <div class="coach-box" style="margin-top:12px"><h4>C. Pokémon que cumplen cada función</h4><ul class="coach-list">${roleLines}</ul></div>
+      <div class="coach-grid" style="margin-top:12px">
+        <div class="coach-box"><h4>D. Recomendaciones concretas</h4><ul class="coach-list">${recs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div class="coach-box"><h4>E. Conclusión y preparación</h4><p style="margin:0;font-size:13px">${conclusion}</p><div class="muted" style="font-size:11.5px;margin-top:6px">Nota: guardado y rotación dependen de tus reglas Nuzlocke. Cementerio excluido.</div></div>
+      </div>
+    `;
+  }
+
+  function analyzeTeam() {
+    const summaryEl = $('teamSummary');
+    const extraEl = $('teamExtra');
+    const covEl = $('teamCoverage');
+    if (!summaryEl || !extraEl || !covEl) return;
+
+    const active = team.filter(p => !p.fainted);
+    const activeTypes = getActiveTypeList();
+    const matchEl = $('teamMatchups');
+    if (matchEl) matchEl.innerHTML = '';
+    const rolesEl = $('teamRoles');
+    if (rolesEl) rolesEl.innerHTML = '';
+    if (!active.length) {
+      summaryEl.textContent = 'Agregá Pokémon activos para empezar el análisis (los fallecidos se excluyen automáticamente).';
+      extraEl.innerHTML = '';
+      covEl.innerHTML = '';
+      renderCoachReport();
+      return;
+    }
+
+    const counts = {};
+    active.forEach(p => (p.types || []).forEach(t => counts[t] = (counts[t] || 0) + 1));
+    const repeated = Object.entries(counts).filter(x => x[1] > 1);
+    const uniqueRoles = [...new Set(active.flatMap(p => classify(p)))];
+
+    let phys = 0, spec = 0, tanks = 0, supps = 0;
+    active.forEach(p => {
+      const r = classify(p);
+      if (r.includes('Physical Sweeper') || r.includes('Wallbreaker')) phys++;
+      if (r.includes('Special Sweeper')) spec++;
+      if (r.includes('Tank') || r.includes('Physical Wall') || r.includes('Special Wall')) tanks++;
+      if (r.includes('Support') || r.includes('Pivot')) supps++;
+    });
+
+    const sharedWeakAlerts = [];
+    activeTypes.forEach(atk => {
+      const weakNames = active.filter(p => effectiveDmgMult(atk, p.types || [], p.ability) > 1).map(p => p.nickname || p.name);
+      if (weakNames.length >= 3) sharedWeakAlerts.push(`${typeEsNames[atk]} (${weakNames.length}/6: ${weakNames.join(', ')})`);
+    });
+
+    summaryEl.innerHTML = `Tenés <b>${active.length}/6</b> Pokémon activos (Gen ${getSelectedGen()}). Roles: <b>${esc(uniqueRoles.join(', '))}</b>. Balance: ${phys} ofensivo físico · ${spec} especial · ${tanks} tank/wall · ${supps} support/pivot.${sharedWeakAlerts.length ? `<div class="note bad" style="margin-top:8px"><b>⚠️ Debilidades compartidas críticas:</b> ${esc(sharedWeakAlerts.join(' · '))}</div>` : ''}`;
+
+    const isNuz = !!$('nuzlockeToggle')?.checked;
+    const redHtml = repeated.length
+      ? `<div class="note ${isNuz ? '' : 'warn'}"><b>Tipos repetidos (${repeated.map(x => `${typeEsNames[x[0]] || x[0]} ×${x[1]}`).join(', ')}):</b> ${isNuz ? 'En Nuzlocke puede aportar redundancia (Plan B), vigilando debilidades compartidas.' : 'Revisá vulnerabilidades comunes.'}</div>`
+      : `<div class="note"><b>Variedad de tipos:</b> Sin tipos repetidos entre activos.</div>`;
+    const tipHtml = `<div class="info-box"><b>Lectura de composición</b><small>${tanks === 0 ? 'Sin Tank/Wall activo (útil en runs rápidas, riesgoso ante críticos). ' : ''}${grave.length ? `Hay ${grave.length} fallecido(s) fuera del análisis.` : 'Sin bajas registradas.'}</small></div>`;
+    extraEl.innerHTML = redHtml + tipHtml;
+
+    if (rolesEl) {
+      rolesEl.innerHTML = active.map(p => {
+        const hasStats = !!p.stats?.length;
+        const roles = classify(p).filter(r => hasStats || r !== 'Versátil');
+        const atk = statScore(p,'attack'), spa = statScore(p,'special-attack'), spd = statScore(p,'speed');
+        const reason = hasStats ? `Stats base: Atk ${atk}, SpA ${spa}, Vel ${spd}.` : 'Sin stats cargadas; tocá Editar y Buscar para cálculo exacto.';
+        return `<div class="info-box"><b>${esc(p.nickname ? `${p.nickname} (${p.name})` : p.name)}</b><small style="display:block;margin-top:4px">Roles: <b>${esc(roles.join(', '))}</b>. ${esc(reason)}</small></div>`;
+      }).join('');
+    }
+
+    if (matchEl) {
+      const strong = activeTypes.filter(def => active.some(p => (p.types || []).some(t => dmgMult(t, [def]) > 1)));
+      const noStrong = activeTypes.filter(def => !strong.includes(def));
+      const immList = activeTypes.filter(atk => active.some(p => effectiveDmgMult(atk, p.types || [], p.ability) === 0));
+      const resList = activeTypes.filter(atk => active.some(p => { const m = effectiveDmgMult(atk, p.types || [], p.ability); return m > 0 && m < 1; }));
+      const boxHtml = (title, types, empty) => `<div class="info-box"><b>${title}</b><div class="types" style="margin-top:6px">${types.length ? types.map(typeTag).join('') : `<small>${empty}</small>`}</div></div>`;
+      matchEl.innerHTML =
+        boxHtml('⚔️ Cobertura STAB (2×)', strong, 'Sin ventaja STAB registrada.') +
+        boxHtml('🎯 Sin STAB eficaz contra', noStrong, '¡Cubrís todos los tipos de la generación!') +
+        boxHtml('🛡️ Inmunidades activas (0×)', immList, 'Sin inmunidades en el equipo.') +
+        boxHtml('💪 Resistencias activas (<1×)', resList, 'Sin resistencias registradas.');
+    }
+
+    renderCoachReport();
+    covEl.innerHTML = activeTypes.map(atk => {
+      const weakList = [];
+      let res = 0, imm = 0;
+      active.forEach(p => {
+        const m = effectiveDmgMult(atk, p.types || [], p.ability);
+        if (m === 0) imm++;
+        else if (m > 1) weakList.push(p.nickname || p.name);
+        else if (m < 1) res++;
+      });
+      const weak = weakList.length;
+      const cls = weak >= 3 ? 'weak-hi' : (weak >= 2 ? 'weak' : (res + imm >= 2 ? 'resist' : ''));
+      const titleAttr = weak ? `title="Débiles: ${esc(weakList.join(', '))}"` : '';
+      return `<div class="cov ${cls}" ${titleAttr}><span>${esc(typeEsNames[atk] || atk)}</span><b>${weak}⚠️ / ${res + imm}🛡️</b><small>${imm > 0 ? `${imm} inmune` : (weak >= 4 ? '¡Crítico!' : (weak >= 3 ? '¡Peligro!' : 'Balance'))}</small></div>`;
+    }).join('');
+  }
+
+  function saveTeam() { lsSet(STORE.team, team); lsSet(STORE.box, box); lsSet(STORE.grave, grave); }
+
+  function getSelectedLeaderCap() {
+    const gKey = $('gameSelect')?.value || lsGet(STORE.game, 'frlg');
+    const g = DATA.gamesDB[gKey];
+    if (!g) return null;
+    const lKey = $('leaderSelect')?.value || lsGet(STORE.leader, g.leaders[0]?.id);
+    const l = g.leaders.find(x => x.id === lKey) || g.leaders[0];
+    return l ? { name: l.name, cap: l.cap, gameName: g.name } : null;
+  }
+
+  function levelBadge(lv, cap) {
+    if (!cap) return '';
+    if (lv > cap) return `<span class="chip" style="background:#3a1f28;border-color:#ff7888;color:#ffc1cc;padding:2px 7px;font-size:10.5px">${rulesState.levelCap ? '¡Sobre el cap!' : 'Sobre cap'} (+${lv - cap})</span>`;
+    if (lv === cap) return `<span class="chip" style="background:#183a30;border-color:#54d6a0;color:#b8f5dc;padding:2px 7px;font-size:10.5px">En cap</span>`;
+    if (lv >= cap - 2) return `<span class="chip" style="background:#1a2b37;border-color:#7c9cff;color:#dce8ff;padding:2px 7px;font-size:10.5px">Faltan ${cap - lv}</span>`;
+    return `<span class="chip" style="background:#30251d;border-color:#ffd166;color:#ffe2ad;padding:2px 7px;font-size:10.5px">Subí +${cap - lv}</span>`;
+  }
+
+  async function fetchAbilityText(name) {
+    const key = toPokeSlug(name);
+    if (abilityCacheObj[key]) return abilityCacheObj[key];
+    try {
+      const d = await api('/ability/' + encodeURIComponent(key));
+      const es = d.effect_entries.find(e => e.language.name === 'es') || d.flavor_text_entries.find(e => e.language.name === 'es');
+      const en = d.effect_entries.find(e => e.language.name === 'en');
+      const txt = (es?.short_effect || es?.flavor_text || en?.short_effect || 'Efecto no disponible.').replace(/\s+/g, ' ');
+      abilityCacheObj[key] = txt;
+      lsSet(STORE.abilities, abilityCacheObj);
+      return txt;
+    } catch { return 'Habilidad disponible. Revisá su uso en combate según el juego.'; }
+  }
+
+  async function fetchMoveInfo(name) {
+    const slug = toPokeSlug(name);
+    if (!slug) return null;
+    if (moveCacheObj[slug]) return moveCacheObj[slug];
+    try {
+      const d = await api('/move/' + encodeURIComponent(slug));
+      const info = { name: d.name, type: d.type?.name || 'normal', cls: d.damage_class?.name || 'status', power: d.power, acc: d.accuracy };
+      moveCacheObj[slug] = info;
+      lsSet(STORE.moves, moveCacheObj);
+      return info;
+    } catch { return null; }
+  }
+
+  async function fetchPokemonSprite(name) {
+    const slug = toPokeSlug(name);
+    if (DATA.pokemonIds[slug]) return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${DATA.pokemonIds[slug]}.png`;
+    if (spriteCache.has(slug)) return spriteCache.get(slug);
+    try {
+      const p = await api('/pokemon/' + encodeURIComponent(slug));
+      const url = p.sprites.front_default || p.sprites.other?.['official-artwork']?.front_default || '';
+      spriteCache.set(slug, url);
+      return url;
+    } catch { return ''; }
+  }
+
+  async function loadPokemon(name) {
+    name = toPokeSlug(name);
+    if (!name) return;
+    $('status').textContent = 'Buscando ' + name + '…';
+    $('pokemonPanel').classList.add('hidden');
+    try {
+      const p = await api('/pokemon/' + encodeURIComponent(name));
+      current = p;
+      const artUrl = p.sprites.other?.['official-artwork']?.front_default;
+      const defUrl = p.sprites.front_default;
+      const rawUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png`;
+      $('sprite').onerror = function () {
+        if (!this.dataset.triedDef && defUrl && this.src !== defUrl) { this.dataset.triedDef = '1'; this.src = defUrl; }
+        else if (!this.dataset.triedRaw && this.src !== rawUrl) { this.dataset.triedRaw = '1'; this.src = rawUrl; }
+      };
+      $('sprite').dataset.triedDef = ''; $('sprite').dataset.triedRaw = '';
+      $('sprite').src = artUrl || defUrl || rawUrl;
+      $('sprite').alt = p.name;
+      $('name').textContent = p.name.replace(/-/g, ' ');
+      $('dex').textContent = '#' + String(p.id).padStart(4, '0');
+      const ownTypes = p.types.sort((a,b) => a.slot - b.slot).map(x => x.type.name);
+      $('types').innerHTML = ownTypes.map(typeTag).join('');
+      const roles = classify({stats:p.stats,moves:p.moves,types:ownTypes});
+      $('roles').innerHTML = roles.map(r => `<button type="button" class="role" data-go-roles="1">${esc(r)}</button>`).join('');
+      $('roles').querySelectorAll('[data-go-roles]').forEach(btn => btn.addEventListener('click', () => switchTab('roles')));
+
+      let total = 0;
+      $('stats').innerHTML = p.stats.map(s => {
+        total += s.base_stat;
+        return `<div class="stat"><span>${statNames[s.stat.name] || s.stat.name}</span><div class="bar"><i style="width:${Math.min(100, s.base_stat / 180 * 100)}%"></i></div><b>${s.base_stat}</b></div>`;
+      }).join('');
+      $('bst').textContent = 'Total de estadísticas base (BST): ' + total;
+
+      $('abilities').innerHTML = '<div class="muted">Cargando explicaciones…</div>';
+      const abHtml = await Promise.all(p.abilities.map(async a => {
+        const desc = await fetchAbilityText(a.ability.name);
+        const guide = DATA.abilityGuides[a.ability.name] || {
+          pros:'Aporta efecto situacional en combate',
+          cons:'Depende del rival, objeto o generación',
+          synergy:'Evaluar según rol principal del Pokémon'
+        };
+        return `<div class="ability">
+          <b>${esc(a.ability.name.replace(/-/g, ' '))} · ${a.is_hidden ? 'Oculta' : 'Normal'}</b>
+          <small>${esc(desc)}</small>
+          <div class="ab-meta">
+            <div class="ab-pill"><b>Ventaja:</b> ${esc(guide.pros)}</div>
+            <div class="ab-pill"><b>Limitación:</b> ${esc(guide.cons)}</div>
+            <div class="ab-pill" style="grid-column:1/-1"><b>Sinergia:</b> ${esc(guide.synergy)}</div>
+          </div>
+        </div>`;
+      }));
+      $('abilities').innerHTML = abHtml.join('');
+
+      const compress = roles.length >= 2 ? `Compresión de roles (${roles.length}): ${roles.slice(0,3).join(', ')}.` : `Rol principal: ${roles[0]}.`;
+      $('explain').innerHTML = `<b>${esc(compress)}</b> Evaluá siempre la disponibilidad real en tu edición y priorizá precisión en Nuzlocke.`;
+
+      const a = statScore(p,'attack'), sa = statScore(p,'special-attack'), sp = statScore(p,'speed'), phys = a >= sa;
+      const isTank = roles.some(r => r.includes('Tank') || r.includes('Wall'));
+      $('setBuilder').innerHTML = `<div class="twocol">
+        <div class="ability"><b>Naturaleza orientativa</b><small>${phys ? (sp >= 90 ? 'Alegre (+Vel, -At. Esp.)' : 'Firme (+Atq, -At. Esp.)') : (sp >= 90 ? 'Miedosa (+Vel, -Atq)' : 'Modesta (+At. Esp., -Atq)')}</small></div>
+        <div class="ability"><b>EVs / IVs orientativos</b><small>${isTank ? '252 PS / 252 Def. o Def. Esp. / 4 resto' : (phys ? '252 Ataque / 252 Velocidad / 4 PS' : '252 At. Esp. / 252 Velocidad / 4 PS')} (sujeto a formato/gen)</small></div>
+      </div>`;
+
+      $('status').textContent = 'Datos cargados correctamente.';
+      $('pokemonPanel').classList.remove('hidden');
+    } catch (err) {
+      $('status').textContent = String(err.message).includes('404') ? 'No encontramos ese Pokémon.' : 'No se pudo conectar con PokéAPI (' + err.message + ').';
+    }
+  }
+
+  async function initDex() {
+    try {
+      const [pData, mData] = await Promise.all([api('/pokemon?limit=2000'), api('/move?limit=1200')]);
+      allPokemon = pData.results || [];
+      allMoves = mData.results || [];
+      rosterCatalog = allPokemon;
+      renderRosterPicker();
+      $('pokemonNames').innerHTML = allPokemon.map(p => `<option value="${esc(p.name)}"></option>`).join('');
+      $('allMoveNames').innerHTML = allMoves.map(m => `<option value="${esc(m.name)}"></option>`).join('');
+      $('status').textContent = `Base de datos lista: ${allPokemon.length} Pokémon y ${allMoves.length} movimientos.`;
+    } catch {
+      $('status').textContent = 'Sin conexión con PokéAPI. Guías, tipos, combates y carga manual siguen operativos.';
+    }
+  }
+
+  function initTypeChart() {
+    const sel = $('typeSelect'), sel2 = $('typeSelect2'), clearBtn = $('clearType2Btn'), grid = $('typeGrid');
+    const rebuildTypeSelectors = () => {
+      const activeTypes = getActiveTypeList();
+      const gen = getSelectedGen();
+      if ($('typeGenNote')) $('typeGenNote').textContent = `Generación activa: Gen ${gen} (${activeTypes.length} tipos disponibles${gen < 6 ? ' · Hada oculto por generación' : ''}).`;
+      const prev1 = activeTypes.includes(sel.value) ? sel.value : activeTypes[0];
+      const prev2 = activeTypes.includes(sel2.value) ? sel2.value : '';
+      sel.innerHTML = activeTypes.map(t => `<option value="${t}">${esc(typeEsNames[t] || t)}</option>`).join('');
+      sel2.innerHTML = `<option value="">(ninguno)</option>` + activeTypes.map(t => `<option value="${t}">${esc(typeEsNames[t] || t)}</option>`).join('');
+      sel.value = prev1; sel2.value = prev2;
+      grid.innerHTML = activeTypes.map(t => `<button type="button" class="type-btn" data-type-pick="${t}">
+        <span class="type-btn-icon" style="background:${typeColors[t]}">${typeIcons[t]}</span>
+        <span>${esc(typeEsNames[t] || t)}</span>
+      </button>`).join('');
+      grid.querySelectorAll('.type-btn').forEach(b => {
+        b.addEventListener('click', e => {
+          if (e.shiftKey) sel2.value = b.dataset.typePick === sel.value ? '' : b.dataset.typePick;
+          else { sel.value = b.dataset.typePick; if (sel2.value === sel.value) sel2.value = ''; }
+          render();
+        });
+      });
+    };
+
+    const renderBadges = (arr, emptyText) => arr.length ? arr.map(t => typeTag(t)).join('') : `<span class="muted" style="font-size:12.5px">${emptyText}</span>`;
+    const render = () => {
+      const activeTypes = getActiveTypeList();
+      const t1 = activeTypes.includes(sel.value) ? sel.value : activeTypes[0];
+      const t2 = (sel2.value && sel2.value !== t1 && activeTypes.includes(sel2.value)) ? sel2.value : '';
+      const combo = t2 ? [t1, t2] : [t1];
+      const weak4 = [], weak2 = [], resistHalf = [], resistQuarter = [], immuneTo = [];
+      activeTypes.forEach(atk => {
+        const m = dmgMult(atk, combo);
+        if (m === 0) immuneTo.push(atk);
+        else if (m >= 4) weak4.push(atk);
+        else if (m >= 2) weak2.push(atk);
+        else if (m <= 0.25) resistQuarter.push(atk);
+        else if (m < 1) resistHalf.push(atk);
+      });
+      const strongVs = [], weakOffenseVs = [];
+      activeTypes.forEach(def => {
+        const bestMult = Math.max(...combo.map(atk => dmgMult(atk, [def])));
+        if (bestMult >= 2) strongVs.push(def);
+        else if (bestMult <= 0.5) weakOffenseVs.push(def);
+      });
+      grid.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.typePick === t1 || b.dataset.typePick === t2));
+      const comboLabel = t2 ? `${typeEsNames[t1]} / ${typeEsNames[t2]}` : `Tipo ${typeEsNames[t1]}`;
+      $('typeHero').innerHTML = `<div style="display:flex;gap:10px;align-items:center"><div class="type-emblem" style="background:${typeColors[t1]}">${typeIcons[t1]}</div>${t2 ? `<div class="type-emblem" style="background:${typeColors[t2]}">${typeIcons[t2]}</div>` : ''}</div><div style="flex:1;min-width:200px"><div style="font-size:24px;font-weight:900">${esc(comboLabel)}</div><div class="muted" style="font-size:13px;margin-top:4px">Defensa: <b>${weak4.length + weak2.length}</b> debilidades · <b>${resistHalf.length + resistQuarter.length}</b> resistencias · <b>${immuneTo.length}</b> inmunidades<br>Ataque STAB: fuerte (2×) contra <b>${strongVs.length}</b> tipos</div></div>`;
+      $('typeDefenseDetails').innerHTML = `<div class="ability"><b style="color:#ff7888">4×</b><div class="type-badges">${renderBadges(weak4, 'Ninguno')}</div></div><div class="ability"><b style="color:#ffb4c2">2×</b><div class="type-badges">${renderBadges(weak2, 'Ninguno')}</div></div><div class="ability"><b style="color:#b8f2d4">½×</b><div class="type-badges">${renderBadges(resistHalf, 'Ninguno')}</div></div><div class="ability"><b style="color:#54d6a0">¼× / 0×</b><div class="type-badges">${renderBadges(resistQuarter, 'Sin ¼×')}</div><div class="muted" style="font-size:11.5px;margin-top:6px">Inmune (0×):</div><div class="type-badges">${renderBadges(immuneTo, 'Ninguno')}</div></div>`;
+      $('typeAttackDetails').innerHTML = `<div class="ability"><b style="color:#b8f2d4">Fuerte (2×)</b><div class="type-badges">${renderBadges(strongVs, 'Ninguno')}</div></div><div class="ability"><b style="color:#ffe2ad">Poco eficaz (≤½×)</b><div class="type-badges">${renderBadges(weakOffenseVs, 'Ninguno')}</div></div>`;
+    };
+    window.__refreshTypeChart = () => { rebuildTypeSelectors(); render(); };
+    sel.addEventListener('change', render); sel2.addEventListener('change', render);
+    clearBtn.addEventListener('click', () => { sel2.value = ''; render(); });
+    rebuildTypeSelectors(); render();
+  }
+
+  function updateMoveListSource() {
+    const mode = $('moveFilterSelect')?.value || 'learnable';
+    let listId = 'allMoveNames';
+    if (mode === 'learnable' && modalMovesByFilter.learnable.length) { $('pokemonMoveNames').innerHTML = modalMovesByFilter.learnable.map(m => `<option value="${esc(m)}"></option>`).join(''); listId = 'pokemonMoveNames'; }
+    else if (mode === 'gen3' && modalMovesByFilter.gen3.length) { $('genMoveNames').innerHTML = modalMovesByFilter.gen3.map(m => `<option value="${esc(m)}"></option>`).join(''); listId = 'genMoveNames'; }
+    else if (mode === 'gen4' && modalMovesByFilter.gen4.length) { $('genMoveNames').innerHTML = modalMovesByFilter.gen4.map(m => `<option value="${esc(m)}"></option>`).join(''); listId = 'genMoveNames'; }
+    document.querySelectorAll('.move-input').forEach(inp => inp.setAttribute('list', listId));
+  }
+
+  async function renderMoveMeta(idx) {
+    const inp = $('mMove' + idx), meta = $('mMoveMeta' + idx), val = inp.value.trim();
+    if (!val) { meta.innerHTML = ''; return; }
+    const info = await fetchMoveInfo(val);
+    if (!info) { meta.innerHTML = ''; return; }
+    const cls = getMoveCategoryForGen(info);
+    const clsLabel = cls === 'physical' ? 'Físico' : cls === 'special' ? 'Especial' : 'Estado';
+    meta.innerHTML = `${typeTag(info.type)} <span>${clsLabel} (Gen ${getSelectedGen()})</span> ${info.power ? `<span>Pot.: <b>${info.power}</b></span>` : ''}`;
+  }
+
+  async function fetchIntoModal(name) {
+    const slug = toPokeSlug(name);
+    if (!slug) return;
+    $('mFetchStatus').textContent = 'Buscando ' + slug + '…';
+    try {
+      const p = await api('/pokemon/' + encodeURIComponent(slug));
+      modalFetched = p;
+      const ownTypes = p.types.sort((a,b) => a.slot - b.slot).map(x => x.type.name);
+      $('mName').value = p.name.replace(/-/g, ' ');
+      $('mType1').value = ownTypes[0] || 'normal';
+      $('mType2').value = ownTypes[1] || '';
+      $('mPrevSprite').src = p.sprites.front_default || '';
+      $('mPrevName').textContent = p.name.replace(/-/g, ' ');
+      $('mPrevTypes').innerHTML = ownTypes.map(typeTag).join('');
+      $('mPrevStats').textContent = `PS ${statScore(p,'hp')} · Atk ${statScore(p,'attack')} · Def ${statScore(p,'defense')} · SpA ${statScore(p,'special-attack')} · SpD ${statScore(p,'special-defense')} · Spe ${statScore(p,'speed')}`;
+      $('modalPreview').classList.remove('hidden');
+      $('mAbilitySelect').innerHTML = p.abilities.map(a => `<option value="${esc(a.ability.name.replace(/-/g,' '))}">${esc(a.ability.name.replace(/-/g,' '))}${a.is_hidden ? ' (oculta)' : ''}</option>`).join('');
+      const gen3Groups = ['ruby-sapphire','emerald','firered-leafgreen'], gen4Groups = ['diamond-pearl','platinum','heartgold-soulsilver'];
+      const allLearn = new Set(), g3 = new Set(), g4 = new Set();
+      p.moves.forEach(m => { allLearn.add(m.move.name); (m.version_group_details||[]).forEach(vgd => { if (gen3Groups.includes(vgd.version_group?.name)) g3.add(m.move.name); if (gen4Groups.includes(vgd.version_group?.name)) g4.add(m.move.name); }); });
+      modalMovesByFilter = { learnable:[...allLearn].sort(), gen3:[...g3].sort(), gen4:[...g4].sort() };
+      updateMoveListSource();
+      $('mFetchStatus').textContent = `Listo: ${modalMovesByFilter.learnable.length} movs · Gen 3: ${modalMovesByFilter.gen3.length} · Gen 4: ${modalMovesByFilter.gen4.length}.`;
+    } catch { $('mFetchStatus').textContent = 'No se encontró ese Pokémon. Activá edición manual.'; }
+  }
+
+  function openModal(idx = -1, prefill = '') {
+    $('editIndex').value = idx; modalFetched = null;
+    modalMovesByFilter = { learnable:[], gen3:[], gen4:[] };
+    $('modalPreview').classList.add('hidden');
+    $('manualTypesToggle').checked = false; $('manualTypesWrap').classList.add('hidden');
+    [1,2,3,4].forEach(i => $('mMoveMeta'+i).innerHTML = '');
+    if (idx >= 0) {
+      const m = team[idx];
+      $('modalTitle').textContent = 'Editar ' + m.name;
+      $('mSearch').value = m.name; $('mName').value = m.name; $('mNick').value = m.nickname || '';
+      $('mLevel').value = m.level || 25; $('mStatus').value = m.fainted ? 'fainted' : 'active';
+      $('mType1').value = m.types[0] || 'normal'; $('mType2').value = m.types[1] || '';
+      $('mAbilitySelect').innerHTML = m.ability ? `<option value="${esc(m.ability)}">${esc(m.ability)}</option>` : '<option value="">(sin especificar)</option>';
+      $('mItem').value = m.item || '';
+      [1,2,3,4].forEach(i => $('mMove'+i).value = m.moves[i-1] || '');
+      fetchIntoModal(m.name).then(() => { if (m.ability) $('mAbilitySelect').value = m.ability; [1,2,3,4].forEach(i => renderMoveMeta(i)); });
+    } else {
+      $('modalTitle').textContent = 'Agregar Pokémon al equipo';
+      $('memberForm').reset(); $('mLevel').value = 25; $('mStatus').value = 'active';
+      $('mAbilitySelect').innerHTML = '<option value="">(buscá primero o dejá vacío)</option>';
+      if (prefill) { $('mSearch').value = prefill; fetchIntoModal(prefill); }
+    }
+    $('memberModal').classList.remove('hidden');
+  }
+
+  function findBestCounter(rival, active) {
+    if (!active.length) return {risky:false, html:'Cargá Pokémon activos en <b>Mi equipo</b>.'};
+    let best = null;
+    for (const p of active) {
+      let score = 0, moveLabel = '', splitTag = '';
+      for (const mv of p.moves || []) {
+        const info = moveCacheObj[toPokeSlug(mv)];
+        const cls = getMoveCategoryForGen(info);
+        if (info && cls !== 'status') {
+          const mult = effectiveDmgMult(info.type, rival.t, rival.ab);
+          if (mult >= 2) {
+            const s = mult * 10 + ((p.types || []).includes(info.type) ? 3 : 0);
+            if (s > score) { score = s; moveLabel = `${mv} (${mult}×)`; splitTag = cls === 'physical' ? ' · Físico' : ' · Especial'; }
+          }
+        }
+      }
+      if (!moveLabel) {
+        for (const pt of p.types || []) {
+          const mult = effectiveDmgMult(pt, rival.t, rival.ab);
+          if (mult >= 2 && mult * 8 > score) {
+            score = mult * 8; moveLabel = `STAB ${typeEsNames[pt] || pt} (${mult}×)`;
+            const a = statScore(p,'attack'), sa = statScore(p,'special-attack');
+            splitTag = (a || sa) ? (getSelectedGen() <= 3 ? (GEN3_PHYSICAL_TYPES.includes(pt) ? ' · Físico (Gen 3)' : ' · Especial (Gen 3)') : (a >= sa ? ' · Físico' : ' · Especial')) : '';
+          }
+        }
+      }
+      const rivalHitsMe = (rival.t || []).some(rt => effectiveDmgMult(rt, p.types || [], p.ability) >= 2);
+      const finalScore = score - (rivalHitsMe ? 14 : 0);
+      if (!best || finalScore > best.score) best = {p, moveLabel, splitTag, rivalHitsMe, score:finalScore};
+    }
+    if (!best || !best.moveLabel) return {risky:true, html:'Sin ventaja directa clara: usá tu <b>Tank</b> o un golpe neutral preciso.'};
+    const abSplit = String(rival.ab || '').includes('/') ? ' (habilidad variable en edición)' : '';
+    return { risky:best.rivalHitsMe, html:`<b>Usá a ${esc(best.p.nickname || best.p.name)}</b> con <b>${esc(best.moveLabel)}</b>${esc(best.splitTag)}${esc(abSplit)}.${best.rivalHitsMe ? ' ⚠️ Riesgo de respuesta.' : ' Ventaja limpia.'}` };
+  }
+
+  function renderBattlePrepPlan(leader, active) {
+    const planEl = $('battlePrepPlan');
+    if (!planEl) return;
+    const rec = [], bench = [], swaps = [], dangers = [];
+    leader.team.forEach(r => {
+      const c = findBestCounter(r, active);
+      if (c.p && !c.risky) rec.push(`${c.p.nickname || c.p.name} vs ${r.p}`);
+      if (r.moves.some(m => /autodestrucci|explosi|frío polar|fisura/i.test(m))) dangers.push(`${r.p}: ${r.moves.filter(m => /autodestrucci|explosi|frío polar|fisura/i.test(m)).join(', ')}`);
+    });
+    const overCap = active.filter(p => p.level > leader.cap);
+    if (overCap.length) bench.push(`Sobre el cap (Nv.${leader.cap}): ${overCap.map(p => p.name).join(', ')}`);
+    if (box.length) swaps.push(`Disponibles en Caja: ${box.slice(0,3).map(p => p.name).join(', ')}`);
+    const items = [
+      ['1. Recomendados', rec.length ? [...new Set(rec)].slice(0,4).join(' · ') : 'Faltan cruces favorables confirmados'],
+      ['2. Dejar fuera / Cap', bench.length ? bench.join(' · ') : `Respetar límite Nv.${leader.cap}`],
+      ['3. Cambios de Caja', swaps.length ? swaps.join(' · ') : 'Sin suplentes cargados en Caja'],
+      ['4. Movimientos', `Verificar categoría Gen ${getSelectedGen()} y precisión antes de entrar`],
+      ['5. Objetos útiles', 'Bayas de estado, Restos o cobertura defensiva según edición'],
+      ['6. Peligros', dangers.length ? dangers.join(' · ') : leader.note],
+      ['7. Estrategia', `${leader.note} Evitá exponer débiles ${$('nuzlockeToggle')?.checked ? 'y no uses fallecidos.' : '.'}`]
+    ];
+    planEl.innerHTML = items.map(([k,v]) => `<div class="info-box"><b>${esc(k)}</b><small>${esc(v)}</small></div>`).join('');
+  }
+
+  function renderBattleAdvice() {
+    const g = DATA.gamesDB[$('gameSelect')?.value];
+    if (!g) return;
+    const l = g.leaders.find(x => x.id === $('leaderSelect').value) || g.leaders[0];
+    const active = team.filter(p => !p.fainted);
+    renderBattlePrepPlan(l, active);
+
+    const extraRisks = [];
+    if (l.team.some(p => p.moves.some(m => /autodestrucci|explosi/i.test(m)))) extraRisks.push('⚠️ <b>Riesgo de Autodestrucción/Explosión.</b>');
+    if (/doble/i.test(l.note)) extraRisks.push('⚠️ <b>Combate doble.</b>');
+    $('battleLimits').innerHTML = (extraRisks.length ? extraRisks.join(' ') + '<br>' : '') + `<b>Límites:</b> Gen ${g.gen} (${g.name}) · Cap Nv.${l.cap}. No reemplaza calculadora de daño exacta ni IVs/EVs/objetos rivales.`;
+
+    if (!active.length) {
+      $('battleAdvice').innerHTML = grave.length ? 'Tus Pokémon caídos están en el Cementerio y no se recomiendan. Cargá Pokémon activos en <b>Mi equipo</b>.' : 'Cargá Pokémon en <b>Mi equipo</b> para comparar niveles y cruces.';
+      return;
+    }
+    const underleveled = active.filter(p => p.level < l.cap - 2).map(p => `${p.name} (Nv.${p.level})`);
+    const steps = l.team.map((r, i) => `<div class="matchup-step"><b>${i+1}. Contra ${esc(r.p)} (Nv.${r.lv}):</b> ${findBestCounter(r, active).html}</div>`).join('');
+    $('battleAdvice').innerHTML = `${underleveled.length ? `<div style="margin-bottom:8px;color:#ffe2ad"><b>📈 Subí hasta Nv.${l.cap}:</b> ${esc(underleveled.join(', '))}</div>` : `<div style="margin-bottom:8px;color:#b8f2d4"><b>✅ Niveles alineados</b> con el cap Nv.${l.cap}.</div>`}${steps}`;
+  }
+
+  function renderLeader() {
+    const g = DATA.gamesDB[$('gameSelect')?.value];
+    if (!g) return;
+    const l = g.leaders.find(x => x.id === $('leaderSelect').value) || g.leaders[0];
+    const active = team.filter(p => !p.fainted);
+    const spriteKey = DATA.trainerSprites[l.id] || toPokeSlug(l.name);
+    const altKey = DATA.trainerAltSprites[spriteKey] || '';
+    const trainerUrl = `https://play.pokemonshowdown.com/sprites/trainers/${spriteKey}.png`;
+    const altUrl = altKey ? `https://play.pokemonshowdown.com/sprites/trainers/${altKey}.png` : '';
+    const initials = esc(l.name.replace(/^\d+\.\s*|Alto Mando \d+:\s*|Campe[oó]n[a]?:\s*/i, '').slice(0, 2).toUpperCase());
+    const fallbackSvg = makeTrainerSvgDataUri(initials, typeColors[l.team[0]?.t?.[0] || 'normal'] || '#7c9cff');
+
+    $('leaderCard').innerHTML = `
+      <div class="leader-header">
+        <img id="trainerImg" class="trainer-img" src="${trainerUrl}" alt="${esc(l.name)}">
+        <div style="flex:1;min-width:200px">
+          <div style="font-size:17px;font-weight:850">${esc(l.name)} · <span style="color:var(--gold)">Cap Nv.${l.cap}</span></div>
+          <div class="muted" style="font-size:13px;margin-top:3px">${esc(l.note)}</div>
+        </div>
+      </div>
+      <div class="leader-grid">
+        ${l.team.map((p, idx) => {
+          const weak4 = [], weak2 = [], imm = [];
+          getActiveTypeList().forEach(atk => {
+            const m = effectiveDmgMult(atk, p.t, p.ab);
+            if (m === 0) imm.push(typeEsNames[atk]);
+            else if (m >= 4) weak4.push(typeEsNames[atk]);
+            else if (m >= 2) weak2.push(typeEsNames[atk]);
+          });
+          const counter = findBestCounter(p, active);
+          const pokeId = DATA.pokemonIds[toPokeSlug(p.p)] || 0;
+          const directSprite = pokeId ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokeId}.png` : '';
+          const weakParts = [];
+          if (weak4.length) weakParts.push(`<b>4×:</b> ${esc(weak4.join(', '))}`);
+          if (weak2.length) weakParts.push(`<b>2×:</b> ${esc(weak2.join(', '))}`);
+          if (imm.length) weakParts.push(`<b>0×:</b> ${esc(imm.join(', '))}`);
+          return `<div class="leader-poke">
+            <div class="lp-top">
+              ${directSprite ? `<img id="lpSprite_${idx}" class="lp-sprite" src="${directSprite}" alt="${esc(p.p)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : `<img id="lpSprite_${idx}" class="lp-sprite" src="" alt="${esc(p.p)}" style="display:none">`}
+              <div id="lpFallback_${idx}" class="lp-fallback" style="${directSprite ? 'display:none' : 'display:flex'}">${esc(p.p.slice(0,2).toUpperCase())}</div>
+              <div style="min-width:0"><strong>${esc(p.p)}</strong> <span class="muted" style="font-size:12px">Nv.${p.lv}</span><div class="types" style="margin-top:4px">${p.t.map(typeTag).join('')}</div></div>
+            </div>
+            <div style="font-size:12px;color:#cbd7f2;margin-top:4px">Hab.: ${esc(p.ab)}</div>
+            <div style="font-size:12px;color:var(--muted)">${esc(p.moves.join(' · '))}</div>
+            <div class="lp-weak">${weakParts.length ? weakParts.join(' · ') : 'Sin debilidades directas'}</div>
+            <div class="lp-advice ${counter.risky ? 'warn-box' : ''}">${counter.html}</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+
+    const tImg = $('trainerImg');
+    if (tImg) tImg.onerror = function () { if (!this.dataset.triedAlt && altUrl && this.src !== altUrl) { this.dataset.triedAlt = '1'; this.src = altUrl; } else { this.onerror = null; this.src = fallbackSvg; } };
+    l.team.forEach(async (p, idx) => {
+      if (DATA.pokemonIds[toPokeSlug(p.p)]) return;
+      const url = await fetchPokemonSprite(p.p);
+      const img = $('lpSprite_' + idx), fb = $('lpFallback_' + idx);
+      if (url && img && fb) { img.src = url; img.style.display = 'block'; fb.style.display = 'none'; }
+    });
+    renderBattleAdvice();
+  }
+
+  function renderKeyItems() {
+    const container = $('keyItemsList'), gKey = $('gameSelect')?.value || 'frlg';
+    if (!container) return;
+    const list = DATA.keyItemsDB[gKey] || [];
+    if (!itemsState[gKey]) itemsState[gKey] = {};
+    container.innerHTML = list.map(it => `<label class="check-item" style="margin:0"><input type="checkbox" data-item-id="${esc(it.id)}" ${itemsState[gKey][it.id] ? 'checked' : ''}><div><b style="display:block">${esc(it.name)}</b><small class="muted">${esc(it.loc)}</small></div></label>`).join('');
+    container.querySelectorAll('[data-item-id]').forEach(cb => cb.addEventListener('change', () => { itemsState[gKey][cb.dataset.itemId] = cb.checked; lsSet(STORE.items, itemsState); }));
+  }
+
+  const GUIDE_EXAMPLES = {
+    frlg: { tech: 'Diglett contra Lt. Surge: inmune a Eléctrico (Rojo Fuego).', route: '(ej. Mankey en Ruta 22).' },
+    emerald: { tech: 'Dustox con Protección contra Slaking de Norman (Esmeralda).', route: '(ej. Ralts en Ruta 102).' },
+    platinum: { tech: 'Tierra contra Volkner (Platino).', route: '(ej. Gible en Cueva Extravío).' },
+    hgss: { tech: 'Geodude contra Pegaso (HGSS).', route: '(ej. Mareep en Ruta 32).' }
+  };
+  function renderGuideExamples(game) {
+    const ex = GUIDE_EXAMPLES[game];
+    if (!ex) return;
+    $('exTech').textContent = ex.tech; $('exRoute').textContent = ex.route;
+  }
+
+  function initBattles() {
+    const gs = $('gameSelect'), ls = $('leaderSelect');
+    gs.innerHTML = Object.entries(DATA.gamesDB).map(([k,v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+    const savedGame = lsGet(STORE.game, 'frlg');
+    if (DATA.gamesDB[savedGame]) gs.value = savedGame;
+
+    const loadLeaders = (keepSaved = false, syncTeamView = false) => {
+      const g = DATA.gamesDB[gs.value];
+      ls.innerHTML = g.leaders.map(l => `<option value="${l.id}">${esc(l.name)} (Cap Nv.${l.cap})</option>`).join('');
+      if (keepSaved) { const savedLeader = lsGet(STORE.leader, ''); if (g.leaders.some(l => l.id === savedLeader)) ls.value = savedLeader; }
+      lsSet(STORE.game, gs.value); lsSet(STORE.leader, ls.value);
+      renderGuideExamples(gs.value);
+      window.__refreshTypeChart?.();
+      renderLeader(); renderKeyItems();
+      if (syncTeamView) renderTeam(false);
+    };
+    gs.addEventListener('change', () => loadLeaders(false, true));
+    ls.addEventListener('change', () => { lsSet(STORE.leader, ls.value); renderLeader(); renderTeam(false); });
+    loadLeaders(true, false);
+  }
+
+  function renderTeam(refreshLeader = true) {
+    const capInfo = getEffectiveLevelCap();
+    if ($('levelCapBanner') && capInfo.cap) $('levelCapBanner').innerHTML = `<b>Level Cap:</b> <b>${esc(capInfo.source)}</b> · Cap <b>Nv.${capInfo.cap}</b>.`;
+    $('teamSlots').innerHTML = Array.from({length:6}, (_, i) => {
+      const p = team[i];
+      if (!p) return `<div class="slot"><span class="muted">＋ Espacio ${i+1} vacío</span><button class="small" data-add-slot="1">Agregar Pokémon</button></div>`;
+      const topRoles = classify(p).slice(0,2);
+      const displayTitle = p.nickname ? `${p.nickname} (${p.name})` : p.name;
+      return `<div class="slot filled ${p.fainted ? 'fainted' : ''}"><div><div class="slot-top">${p.sprite ? `<img src="${esc(p.sprite)}" alt="${esc(p.name)}">` : `<div class="slot-init">${esc(p.name.slice(0,2).toUpperCase())}</div>`}<div style="min-width:0"><strong style="text-transform:capitalize">${esc(displayTitle)}</strong> <span class="muted" style="font-size:12px">Nv.${p.level}</span><div style="margin-top:3px">${levelBadge(p.level, capInfo?.cap)}</div><div class="types" style="margin-top:4px">${(p.types||['normal']).map(typeTag).join('')}</div></div></div><div class="slot-meta"><div>Roles: <b>${esc(topRoles.join(', '))}</b></div>${p.ability ? `<div>Hab.: <b>${esc(p.ability)}</b></div>` : ''}${p.item ? `<div>Obj.: <b>${esc(p.item)}</b></div>` : ''}${(p.moves?.length) ? `<div>Movs: ${esc(p.moves.join(', '))}</div>` : ''}</div></div><div class="slot-actions"><button class="small" data-to-box="${i}">A Caja</button><button class="small danger" data-to-grave="${i}">Cementerio</button><button class="small" data-edit="${i}">Editar</button><button class="small" data-remove="${i}">Quitar</button></div></div>`;
+    }).join('');
+
+    $('boxCountBadge').textContent = `${box.length} en Caja`;
+    $('boxSlots').innerHTML = box.length ? box.map((p, i) => `<div class="slot filled"><div><div class="slot-top">${p.sprite ? `<img src="${esc(p.sprite)}" alt="${esc(p.name)}">` : `<div class="slot-init">${esc(p.name.slice(0,2).toUpperCase())}</div>`}<div style="min-width:0"><strong style="text-transform:capitalize">${esc(p.nickname || p.name)}</strong> <span class="muted" style="font-size:12px">Nv.${p.level || 1}</span><div class="types" style="margin-top:4px">${(p.types||['normal']).map(typeTag).join('')}</div></div></div><div class="slot-meta">${p.ability ? `<div>Hab.: <b>${esc(p.ability)}</b></div>` : ''}</div></div><div class="slot-actions"><button class="small primary" data-box-to-team="${i}">Al equipo</button><button class="small danger" data-box-to-grave="${i}">Cementerio</button><button class="small" data-box-del="${i}">Quitar</button></div></div>`).join('') : '<div class="muted" style="grid-column:1/-1;font-size:13px">Caja vacía.</div>';
+
+    $('graveCountBadge').textContent = `${grave.length} caído${grave.length === 1 ? '' : 's'}`;
+    $('graveSlots').innerHTML = grave.length ? grave.map((p, i) => `<div class="slot filled fainted"><div><div class="slot-top">${p.sprite ? `<img src="${esc(p.sprite)}" alt="${esc(p.name)}">` : `<div class="slot-init">${esc(p.name.slice(0,2).toUpperCase())}</div>`}<div style="min-width:0"><strong style="text-transform:capitalize">${esc(p.nickname || p.name)}</strong> <span class="muted" style="font-size:12px">Nv.${p.level || 1}</span><div class="types" style="margin-top:4px">${(p.types||['normal']).map(typeTag).join('')}</div></div></div></div><div class="slot-actions"><button class="small success" data-grave-to-box="${i}">Devolver a Caja</button><button class="small" data-grave-del="${i}">Eliminar</button></div></div>`).join('') : '<div class="muted" style="grid-column:1/-1;font-size:13px">Cementerio vacío.</div>';
+
+    $('teamSlots').querySelectorAll('[data-add-slot]').forEach(b => b.addEventListener('click', () => openModal(-1)));
+    $('teamSlots').querySelectorAll('[data-to-box]').forEach(b => b.addEventListener('click', () => { const [m] = team.splice(Number(b.dataset.toBox),1); if (m){ m.fainted=false; box.push(m); saveTeam(); renderTeam(); } }));
+    $('teamSlots').querySelectorAll('[data-to-grave]').forEach(b => b.addEventListener('click', () => { const [m] = team.splice(Number(b.dataset.toGrave),1); if (m){ m.fainted=true; grave.push(m); saveTeam(); renderTeam(); } }));
+    $('teamSlots').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openModal(Number(b.dataset.edit))));
+    $('teamSlots').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => { team.splice(Number(b.dataset.remove),1); saveTeam(); renderTeam(); }));
+    $('boxSlots').querySelectorAll('[data-box-to-team]').forEach(b => b.addEventListener('click', () => { if (team.length>=6){ notify('Máximo 6 en equipo.','err'); return; } const [m]=box.splice(Number(b.dataset.boxToTeam),1); if(m){ m.fainted=false; team.push(m); saveTeam(); renderTeam(); } }));
+    $('boxSlots').querySelectorAll('[data-box-to-grave]').forEach(b => b.addEventListener('click', () => { const [m]=box.splice(Number(b.dataset.boxToGrave),1); if(m){ m.fainted=true; grave.push(m); saveTeam(); renderTeam(); } }));
+    $('boxSlots').querySelectorAll('[data-box-del]').forEach(b => b.addEventListener('click', () => { box.splice(Number(b.dataset.boxDel),1); saveTeam(); renderTeam(); }));
+    $('graveSlots').querySelectorAll('[data-grave-to-box]').forEach(b => b.addEventListener('click', () => { const [m]=grave.splice(Number(b.dataset.graveToBox),1); if(m){ m.fainted=false; box.push(m); saveTeam(); renderTeam(); } }));
+    $('graveSlots').querySelectorAll('[data-grave-del]').forEach(b => b.addEventListener('click', () => { grave.splice(Number(b.dataset.graveDel),1); saveTeam(); renderTeam(); }));
+
+    renderRosterPicker(); analyzeTeam();
+    if (refreshLeader) renderLeader();
+  }
+
+  function renderRoutes() {
+    const sel = $('routeGameSelect'), filterSel = $('routeStatusFilter'), container = $('routesList');
+    if (!sel || !container) return;
+    const gKey = sel.value || 'frlg', filter = filterSel?.value || 'all', routes = DATA.routesDB[gKey] || [];
+    if (!routesState[gKey]) routesState[gKey] = {};
+    const gState = routesState[gKey];
+    let captured = 0, failed = 0;
+    const rowsHtml = [];
+    routes.forEach((routeName, idx) => {
+      const st = gState[routeName] || { pokemon:'', status:'pending', dupes:false };
+      if (st.status === 'captured') captured++;
+      if (st.status === 'failed' || st.status === 'fainted') failed++;
+      if (filter === 'pending' && st.status !== 'pending') return;
+      if (filter === 'captured' && st.status !== 'captured') return;
+      if (filter === 'failed' && st.status !== 'failed' && st.status !== 'fainted') return;
+      const dupeInfo = st.pokemon ? findDuplicateFamilyInfo(st.pokemon, routeName, gKey) : null;
+      rowsHtml.push(`<div class="ability route-row ${dupeInfo ? 'is-dupe' : ''}"><strong style="font-size:13.5px">${esc(routeName)}</strong><input class="field route-poke" data-ridx="${idx}" list="pokemonNames" placeholder="Pokémon encontrado…" value="${esc(st.pokemon)}" style="padding:7px 10px;font-size:13px"><select class="field route-status" data-ridx="${idx}" style="padding:7px 8px;font-size:13px"><option value="pending" ${st.status==='pending'?'selected':''}>Pendiente</option><option value="captured" ${st.status==='captured'?'selected':''}>Capturado</option><option value="fainted" ${st.status==='fainted'?'selected':''}>Debilitado</option><option value="failed" ${st.status==='failed'?'selected':''}>Fallado</option></select><label style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer"><input type="checkbox" class="route-dupes" data-ridx="${idx}" ${st.dupes?'checked':''}> Dupes</label><button type="button" class="small primary route-send-box" data-ridx="${idx}">A Caja</button>${dupeInfo ? `<div class="route-dupe-badge">⚠️ Dupes Clause: línea evolutiva ya registrada en <b>${esc(dupeInfo.source)}</b> (${esc(dupeInfo.match)}).</div>` : ''}</div>`);
+    });
+    container.innerHTML = rowsHtml.length ? rowsHtml.join('') : '<div class="muted" style="font-size:13px;padding:8px 0">No hay rutas con ese filtro.</div>';
+    $('routeStatsBadge').textContent = `${captured} capturado${captured===1?'':'s'} · ${failed} fallado${failed===1?'':'s'}`;
+    const saveEntry = (idx, patch) => { const rName = routes[idx]; gState[rName] = Object.assign({}, gState[rName] || {pokemon:'',status:'pending',dupes:false}, patch); lsSet(STORE.routes, routesState); };
+    container.querySelectorAll('.route-poke').forEach(inp => inp.addEventListener('change', async () => { const idx = Number(inp.dataset.ridx), val = inp.value.trim(); saveEntry(idx, {pokemon:val}); if (val) await getEvoFamily(val); renderRoutes(); }));
+    container.querySelectorAll('.route-status').forEach(s => s.addEventListener('change', () => { saveEntry(Number(s.dataset.ridx), {status:s.value}); renderRoutes(); }));
+    container.querySelectorAll('.route-dupes').forEach(cb => cb.addEventListener('change', () => saveEntry(Number(cb.dataset.ridx), {dupes:cb.checked})));
+    container.querySelectorAll('.route-send-box').forEach(btn => btn.addEventListener('click', async () => {
+      const idx = Number(btn.dataset.ridx), rName = routes[idx], pokeName = (gState[rName]?.pokemon || '').trim();
+      if (!pokeName) { notify('Escribí primero el Pokémon.','err'); return; }
+      await getEvoFamily(pokeName);
+      const dup = findDuplicateFamilyInfo(pokeName, rName, gKey);
+      if (dup) { notify(`Dupes Clause: ya tenés ${dup.match} en ${dup.source}.`,'err'); return; }
+      let entry = { name:pokeName, nickname:'', level:5, types:['normal'], ability:'', item:'', moves:[], sprite:'', stats:[], fainted:false };
+      try { const p = await api('/pokemon/' + encodeURIComponent(toPokeSlug(pokeName))); entry.name=p.name.replace(/-/g,' '); entry.types=p.types.sort((a,b)=>a.slot-b.slot).map(x=>x.type.name); entry.ability=p.abilities[0]?.ability.name.replace(/-/g,' ')||''; entry.sprite=p.sprites.front_default||''; entry.stats=p.stats; } catch {}
+      box.push(entry); saveEntry(idx, {pokemon:entry.name,status:'captured'}); saveTeam(); renderTeam(); renderRoutes(); notify(`${entry.name} enviado a Caja.`,'ok');
+    }));
+  }
+
+  function initRoutes() {
+    const sel = $('routeGameSelect'), filterSel = $('routeStatusFilter');
+    if (!sel) return;
+    sel.innerHTML = Object.entries(DATA.gamesDB).map(([k,v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+    const savedGame = lsGet(STORE.game, 'frlg');
+    if (DATA.gamesDB[savedGame]) sel.value = savedGame;
+    sel.addEventListener('change', renderRoutes); filterSel?.addEventListener('change', renderRoutes);
+    renderRoutes();
+  }
+
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $('nuzlockeToggle').checked = !!lsGet(STORE.nuz, false);
+  syncNuzUI();
+  $('nuzlockeToggle').addEventListener('change', () => { lsSet(STORE.nuz, $('nuzlockeToggle').checked); syncNuzUI(); analyzeTeam(); renderBattleAdvice(); });
+  ['ruleDupes','ruleShiny','ruleLevelCap'].forEach(id => {
+    const key = id === 'ruleDupes' ? 'dupes' : (id === 'ruleShiny' ? 'shiny' : 'levelCap');
+    $(id)?.addEventListener('change', () => { rulesState[key] = $(id).checked; lsSet(STORE.rules, rulesState); renderTeam(); renderRoutes(); });
+  });
+
+  $('searchBtn').addEventListener('click', () => loadPokemon($('search').value));
+  $('search').addEventListener('keydown', e => { if (e.key === 'Enter') loadPokemon($('search').value); });
+  document.querySelectorAll('[data-pick]').forEach(c => c.addEventListener('click', () => { $('search').value = c.dataset.pick; loadPokemon(c.dataset.pick); }));
+
+  $('addTeam').addEventListener('click', () => { if (!current) return; if (team.length >= 6) { notify('Máximo 6.','err'); return; } team.push({ name:current.name.replace(/-/g,' '), nickname:'', types:current.types.sort((a,b)=>a.slot-b.slot).map(x=>x.type.name), level:25, ability:current.abilities[0]?.ability.name.replace(/-/g,' ')||'', item:'', moves:[], sprite:current.sprites.front_default||'', stats:current.stats, fainted:false }); saveTeam(); renderTeam(); notify(`${current.name} agregado.`,'ok'); });
+  $('addBox').addEventListener('click', () => { if (!current) return; box.push({ name:current.name.replace(/-/g,' '), nickname:'', types:current.types.sort((a,b)=>a.slot-b.slot).map(x=>x.type.name), level:5, ability:current.abilities[0]?.ability.name.replace(/-/g,' ')||'', item:'', moves:[], sprite:current.sprites.front_default||'', stats:current.stats, fainted:false }); saveTeam(); renderTeam(); notify(`${current.name} enviado a Caja.`,'ok'); });
+
+  $('exportRunBtn').addEventListener('click', () => {
+    const payload = { app:'Pokemalos', version:'1.5', exportedAt:new Date().toISOString(), nuzlocke:$('nuzlockeToggle').checked, rules:rulesState, customLevelCap, game:$('gameSelect')?.value||'frlg', leader:$('leaderSelect')?.value||'', team, box, grave, routes:routesState, items:itemsState };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pokemalos-run-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+  });
+  $('importRunBtn').addEventListener('click', () => $('importRunFile').click());
+  $('importRunFile').addEventListener('change', e => {
+    const file = e.target.files?.[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || '{}'));
+        if (Array.isArray(data.team)) { const clean = data.team.map(sanitizeMember).filter(Boolean); team = clean.slice(0,6); if (clean.length>6) box = [...box, ...clean.slice(6)]; }
+        if (Array.isArray(data.box)) box = data.box.map(sanitizeMember).filter(Boolean);
+        if (Array.isArray(data.grave)) grave = data.grave.map(sanitizeMember).filter(Boolean);
+        if (data.routes && typeof data.routes === 'object') { routesState = data.routes; lsSet(STORE.routes, routesState); }
+        if (data.items && typeof data.items === 'object') { itemsState = data.items; lsSet(STORE.items, itemsState); }
+        if (data.rules && typeof data.rules === 'object') { rulesState = Object.assign({}, rulesState, data.rules); lsSet(STORE.rules, rulesState); syncNuzUI(); }
+        if (typeof data.customLevelCap === 'number') { customLevelCap = data.customLevelCap; lsSet(STORE_CUSTOM_CAP, customLevelCap); }
+        saveTeam(); renderTeam(); renderRoutes(); renderKeyItems(); notify('Run importada.','ok');
+      } catch { notify('JSON inválido.','err'); }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  $('modeResearch').addEventListener('click', () => { $('modeResearch').classList.add('primary'); $('modeBlind').classList.remove('primary'); $('styleAdvice').innerHTML = '<b>Jugando con información:</b> Revisá equipos, niveles y movimientos antes de cada jefe.'; });
+  $('modeBlind').addEventListener('click', () => { $('modeBlind').classList.add('primary'); $('modeResearch').classList.remove('primary'); $('styleAdvice').innerHTML = '<b>Jugando a ciegas:</b> Priorizá triángulos, inmunidades y redundancia.'; });
+  $('openManualBtn').addEventListener('click', () => openModal(-1));
+  $('clearCacheBtn').addEventListener('click', () => { [STORE.moves,STORE.abilities,STORE.evo].forEach(k => localStorage.removeItem(k)); notify('Caché limpiada.','ok'); });
+  $('clearTeam').addEventListener('click', () => { team = []; saveTeam(); renderTeam(); });
+  if ($('customCapInput')) {
+    $('customCapInput').value = customLevelCap || '';
+    $('customCapInput').addEventListener('change', () => {
+      const v = parseInt($('customCapInput').value, 10);
+      customLevelCap = (v >= 1 && v <= 100) ? v : null;
+      lsSet(STORE_CUSTOM_CAP, customLevelCap);
+      renderTeam(false);
+    });
+  }
+  $('clearCustomCapBtn')?.addEventListener('click', () => {
+    customLevelCap = null;
+    lsSet(STORE_CUSTOM_CAP, null);
+    if ($('customCapInput')) $('customCapInput').value = '';
+    renderTeam(false);
+  });
+
+  $('mFetchBtn').addEventListener('click', () => fetchIntoModal($('mSearch').value || $('mName').value));
+  $('mSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fetchIntoModal($('mSearch').value); } });
+  $('moveFilterSelect').addEventListener('change', updateMoveListSource);
+  $('manualTypesToggle').addEventListener('change', () => $('manualTypesWrap').classList.toggle('hidden', !$('manualTypesToggle').checked));
+  [1,2,3,4].forEach(i => { $('mMove'+i).addEventListener('change', () => renderMoveMeta(i)); $('mMove'+i).addEventListener('blur', () => renderMoveMeta(i)); });
+  $('cancelModal').addEventListener('click', () => $('memberModal').classList.add('hidden'));
+  $('memberForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const idx = parseInt($('editIndex').value, 10), t2 = $('mType2').value;
+    const types = (modalFetched && !$('manualTypesToggle').checked) ? modalFetched.types.sort((a,b)=>a.slot-b.slot).map(x=>x.type.name) : (t2 ? [$('mType1').value, t2] : [$('mType1').value]);
+    const moves = [1,2,3,4].map(i => $('mMove'+i).value.trim()).filter(Boolean);
+    await Promise.all(moves.map(mv => fetchMoveInfo(mv)));
+    const obj = {
+      name:$('mName').value.trim(), nickname:$('mNick').value.trim(),
+      level:Math.min(100, Math.max(1, parseInt($('mLevel').value,10)||25)),
+      types, ability:$('mAbilitySelect').value, item:$('mItem').value.trim(), moves,
+      sprite:modalFetched?.sprites.front_default || (idx>=0 ? team[idx].sprite : ''),
+      stats:modalFetched?.stats || (idx>=0 ? team[idx].stats : []),
+      fainted:$('mStatus').value === 'fainted'
+    };
+    if (idx >= 0) team[idx] = obj;
+    else { if (team.length>=6){ notify('Máximo 6.','err'); return; } team.push(obj); }
+    saveTeam(); $('memberModal').classList.add('hidden'); renderTeam(); notify(`${obj.name} guardado.`,'ok');
+  });
+
+  const STORE_FAVS = 'pokemalos_favs_v1';
+  let favs = new Set(lsGet(STORE_FAVS, [])), rosterCatalog = [], rosterLimit = 36;
+  const rosterDetailCache = new Map();
+  function normalizeRoleLabel(r){ return ({'Physical Sweeper':'Sweeper físico','Special Sweeper':'Sweeper especial','Wallbreaker':'Wallbreaker','Tank':'Tanque','Physical Wall':'Muro físico','Special Wall':'Muro especial','Support':'Support','Pivot':'Pivot','Versátil':'Versátil'})[r]||r; }
+  function matchesRoleFilter(roles, f){ if(!f||f==='all')return true; if(f==='Sweeper')return roles.some(r=>r.includes('Sweeper')); if(f==='Tank')return roles.some(r=>r.includes('Tank')||r.includes('Wall')); return roles.includes(f); }
+  async function ensureRosterDetails(slugs){ const missing=slugs.filter(s=>!rosterDetailCache.has(s)).slice(0,12); if(!missing.length)return; await Promise.all(missing.map(async slug=>{ try{ const p=await api('/pokemon/'+encodeURIComponent(slug)); const types=p.types.sort((a,b)=>a.slot-b.slot).map(x=>x.type.name); const roles=classify({stats:p.stats,moves:p.moves,types}); rosterDetailCache.set(slug,{name:p.name,sprite:p.sprites.front_default||`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png`,types,roles,stats:p.stats,ability:p.abilities[0]?.ability.name.replace(/-/g,' ')||''}); }catch{} })); }
+  async function renderRosterPicker(){
+    const grid=$('rosterGrid'); if(!grid)return;
+    $('rosterSpaceLabel').textContent=`Espacio ${team.length} de 6`;
+    const q=toPokeSlug($('rosterSearch')?.value||''), roleFilter=$('rosterRoleFilter')?.value||'all';
+    const baseList=rosterCatalog.length?rosterCatalog:Object.entries(DATA.pokemonIds).map(([name,id])=>({name,url:`${API}/pokemon/${id}/`}));
+    const filteredByName=q?baseList.filter(p=>p.name.includes(q)):baseList.slice(0,rosterLimit);
+    const pageSlice=filteredByName.slice(0,36);
+    await ensureRosterDetails(pageSlice.map(p=>toPokeSlug(p.name)));
+    const cards=pageSlice.map(p=>{ const slug=toPokeSlug(p.name), info=rosterDetailCache.get(slug); if(!info||!matchesRoleFilter(info.roles,roleFilter))return null; return {slug,info,isFav:favs.has(slug)}; }).filter(Boolean);
+    cards.sort((a,b)=>Number(b.isFav)-Number(a.isFav));
+    grid.innerHTML=cards.length?cards.map(({slug,info,isFav})=>`<div class="poke-pick-card"><div class="poke-pick-top"><img src="${esc(info.sprite)}" alt="${esc(info.name)}" loading="lazy"><div style="min-width:0;flex:1"><strong style="text-transform:capitalize">${esc(info.name.replace(/-/g,' '))}</strong><div class="types" style="margin-top:4px">${info.types.map(typeTag).join('')}</div></div><button type="button" class="fav-star ${isFav?'active':''}" data-fav="${esc(slug)}">★</button></div><div class="role-chips">${info.roles.slice(0,3).map(r=>`<span class="role-pill">${esc(normalizeRoleLabel(r))}</span>`).join('')}</div><button type="button" class="primary small" data-roster-add="${esc(slug)}">＋ Añadir</button></div>`).join(''):'<div class="muted" style="grid-column:1/-1;font-size:13px">Sin coincidencias.</div>';
+    grid.querySelectorAll('[data-fav]').forEach(btn=>btn.addEventListener('click',()=>{ const s=btn.dataset.fav; if(favs.has(s))favs.delete(s);else favs.add(s); lsSet(STORE_FAVS,[...favs]); renderRosterPicker(); }));
+    grid.querySelectorAll('[data-roster-add]').forEach(btn=>btn.addEventListener('click',async()=>{ if(team.length>=6){notify('Máximo 6.','err');return;} const slug=btn.dataset.rosterAdd; let info=rosterDetailCache.get(slug); if(!info){await ensureRosterDetails([slug]);info=rosterDetailCache.get(slug);} if(!info)return; team.push({name:info.name.replace(/-/g,' '),nickname:'',level:25,types:info.types,ability:info.ability,item:'',moves:[],sprite:info.sprite,stats:info.stats,fainted:false}); saveTeam(); renderTeam(); notify(`${info.name} añadido.`,'ok'); }));
+  }
+  $('rosterSearch')?.addEventListener('input',()=>renderRosterPicker());
+  $('rosterClearBtn')?.addEventListener('click',()=>{ $('rosterSearch').value=''; renderRosterPicker(); });
+  $('rosterRoleFilter')?.addEventListener('change',()=>renderRosterPicker());
+  $('loadMoreRosterBtn')?.addEventListener('click',()=>{ rosterCatalog=allPokemon.slice(0,400); rosterLimit=Math.min(400,rosterLimit+60); renderRosterPicker(); });
+
+  try {
+    $('mType1').innerHTML = typeList.map(t=>`<option value="${t}">${esc(typeEsNames[t]||t)}</option>`).join('');
+    $('mType2').innerHTML = `<option value="">(ninguno)</option>` + typeList.map(t=>`<option value="${t}">${esc(typeEsNames[t]||t)}</option>`).join('');
+    initTypeChart(); initBattles(); initRoutes(); renderKeyItems(); renderTeam(false); initDex();
+  } catch (err) { showError('Error al iniciar: ' + err.message); }
+});
+</script>
+
+<section id="pokemalos-extra-tools" class="card" style="margin-top:16px">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <h3 style="margin:0">Herramientas de Run</h3>
+      <span id="badge-chip" style="padding:3px 8px;border-radius:999px;font-size:.82rem;background:rgba(56,139,253,.18);border:1px solid rgba(56,139,253,.35)">Medallas: 0/8</span>
+      <span id="cap-chip" style="padding:3px 8px;border-radius:999px;font-size:.82rem;background:rgba(63,185,80,.18);border:1px solid rgba(63,185,80,.35)">Cap: —</span>
+    </div>
+    <button type="button" id="toggle-extra-tools" style="padding:6px 10px;border-radius:6px;cursor:pointer">Ocultar herramientas</button>
+  </div>
+  <div id="extra-tools-body" style="margin-top:12px">
+    <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <input id="run-badges" type="number" min="0" max="8" placeholder="Medallas (0-8)">
+      <input id="run-cap" type="number" min="1" max="100" placeholder="Level Cap actual">
+      <input id="my-speed" type="number" placeholder="Tu Velocidad">
+      <input id="foe-speed" type="number" placeholder="Vel. rival">
+      <select id="item-scarf"><option value="1">Sin Pañuelo Elegido</option><option value="1.5">Pañuelo Elegido (1.5x)</option></select>
+      <input id="move-power" type="number" placeholder="Potencia del golpe">
+      <select id="stab-mult"><option value="1">Sin STAB (1x)</option><option value="1.5">Con STAB (1.5x)</option></select>
+      <select id="eff-mult"><option value="1">Neutro (1x)</option><option value="2">2x</option><option value="4">4x</option><option value="0.5">0.5x</option></select>
+    </div>
+    <p id="speed-verdict" style="margin-top:10px;font-weight:600"></p>
+    <textarea id="run-notes" rows="3" placeholder="Notas y reglas personalizadas de tu run..." style="width:100%;margin-top:8px"></textarea>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)">
+      <strong style="font-size:.92rem">Registro rápido de bajas (Cementerio / MVP)</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+        <input id="loss-name" type="text" placeholder="Pokémon" style="flex:1;min-width:140px">
+        <input id="loss-cause" type="text" placeholder="Causa / MVP" style="flex:2;min-width:180px">
+        <button type="button" id="add-loss-btn" style="padding:6px 12px;border-radius:6px;cursor:pointer">Agregar</button>
+      </div>
+      <ul id="loss-log-list" style="margin:8px 0 0;padding-left:18px;font-size:.88rem"></ul>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)">
+      <button type="button" id="export-full-backup" style="padding:6px 10px;border-radius:6px;background:#238636;color:#fff;border:none;cursor:pointer">Exportar backup completo (.json)</button>
+      <label style="padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.25);cursor:pointer;font-size:.9rem">Importar backup (.json)<input id="import-full-backup" type="file" accept="application/json,.json" style="display:none"></label>
+      <button type="button" id="wipe-run-btn" style="padding:6px 10px;border-radius:6px;background:#da3633;color:#fff;border:none;cursor:pointer;margin-left:auto">Wipe / Reset Run</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(function initPokemalosExtras() {
+  const escHtml = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const KEYS = { notes:'pokemalos_notes_v1', badges:'pokemalos_badges_v1', cap:'pokemalos_cap_v1', losses:'pokemalos_losses_v1', collapsed:'pokemalos_tools_collapsed_v1' };
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  const bodyEl = document.getElementById('extra-tools-body'), toggleBtn = document.getElementById('toggle-extra-tools');
+  function applyCollapse(c){ if(!bodyEl||!toggleBtn)return; bodyEl.style.display=c?'none':'block'; toggleBtn.textContent=c?'Mostrar herramientas':'Ocultar herramientas'; }
+  applyCollapse(localStorage.getItem(KEYS.collapsed) === '1');
+  toggleBtn?.addEventListener('click', () => { const n = localStorage.getItem(KEYS.collapsed) !== '1'; localStorage.setItem(KEYS.collapsed, n ? '1' : '0'); applyCollapse(n); });
+  const badgesEl = document.getElementById('run-badges'), capEl = document.getElementById('run-cap'), badgeChip = document.getElementById('badge-chip'), capChip = document.getElementById('cap-chip');
+  function syncChips(){ const b=badgesEl?.value||localStorage.getItem(KEYS.badges)||'0', c=capEl?.value||localStorage.getItem(KEYS.cap)||''; if(badgeChip)badgeChip.textContent=`Medallas: ${b}/8`; if(capChip)capChip.textContent=c?`Cap: Nv. ${c}`:'Cap: —'; }
+  if(badgesEl){badgesEl.value=localStorage.getItem(KEYS.badges)||'';badgesEl.addEventListener('input',()=>{localStorage.setItem(KEYS.badges,badgesEl.value);syncChips();});}
+  if(capEl){capEl.value=localStorage.getItem(KEYS.cap)||'';capEl.addEventListener('input',()=>{localStorage.setItem(KEYS.cap,capEl.value);syncChips();});}
+  syncChips();
+  const notesEl = document.getElementById('run-notes');
+  if(notesEl){notesEl.value=localStorage.getItem(KEYS.notes)||'';notesEl.addEventListener('input',()=>localStorage.setItem(KEYS.notes,notesEl.value));}
+  const verdictEl = document.getElementById('speed-verdict');
+  function calc(){ if(!verdictEl)return; const mySpd=(Number(document.getElementById('my-speed')?.value)||0)*(Number(document.getElementById('item-scarf')?.value)||1), foeSpd=Number(document.getElementById('foe-speed')?.value)||0, pwr=Number(document.getElementById('move-power')?.value)||0, mult=(Number(document.getElementById('stab-mult')?.value)||1)*(Number(document.getElementById('eff-mult')?.value)||1); verdictEl.textContent=`${mySpd===0&&foeSpd===0?'Cargá velocidades.':mySpd>=foeSpd?`Pegás primero (${mySpd} vs ${foeSpd}).`:`Pega el rival (${foeSpd} vs ${mySpd}).`} Índice: ${Math.round(pwr*mult)} (orientativo).`; }
+  ['my-speed','foe-speed','item-scarf','move-power','stab-mult','eff-mult'].forEach(id=>{document.getElementById(id)?.addEventListener('input',calc);document.getElementById(id)?.addEventListener('change',calc);});
+  calc();
+  const lossListEl=document.getElementById('loss-log-list'),lossNameEl=document.getElementById('loss-name'),lossCauseEl=document.getElementById('loss-cause');
+  function loadLosses(){try{return JSON.parse(localStorage.getItem(KEYS.losses)||'[]');}catch{return[];}}
+  function renderLosses(){if(!lossListEl)return;const items=loadLosses();lossListEl.innerHTML=items.map((it,idx)=>`<li style="margin-bottom:4px"><strong>${escHtml(it.name)}</strong>: ${escHtml(it.cause)} <button type="button" data-del="${idx}" style="margin-left:6px;font-size:.75rem;cursor:pointer">✕</button></li>`).join('');lossListEl.querySelectorAll('button[data-del]').forEach(btn=>btn.addEventListener('click',()=>{const arr=loadLosses();arr.splice(Number(btn.dataset.del),1);localStorage.setItem(KEYS.losses,JSON.stringify(arr));renderLosses();}));}
+  document.getElementById('add-loss-btn')?.addEventListener('click',()=>{const name=lossNameEl?.value.trim(),cause=lossCauseEl?.value.trim();if(!name||!cause)return;const arr=loadLosses();arr.push({name,cause,at:new Date().toLocaleDateString()});localStorage.setItem(KEYS.losses,JSON.stringify(arr));lossNameEl.value='';lossCauseEl.value='';renderLosses();});
+  renderLosses();
+  document.getElementById('export-full-backup')?.addEventListener('click',()=>{const dump={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.toLowerCase().includes('cache'))dump[k]=localStorage.getItem(k);}const blob=new Blob([JSON.stringify({app:'Pokemalos',exportedAt:new Date().toISOString(),data:dump},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`pokemalos-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);});
+  document.getElementById('import-full-backup')?.addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(String(reader.result));const data=parsed?.data||parsed;Object.entries(data).forEach(([k,v])=>{if(typeof v==='string')localStorage.setItem(k,v);});alert('Backup importado.');location.reload();}catch{alert('JSON inválido.');}e.target.value='';};reader.readAsText(file);});
+  document.getElementById('wipe-run-btn')?.addEventListener('click',()=>{if(!confirm('¿Reiniciar la run?'))return;const toDel=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.toLowerCase().includes('cache'))toDel.push(k);}toDel.forEach(k=>localStorage.removeItem(k));location.reload();});
+})();
+</script>
+
+<footer style="text-align:center;padding:18px 12px;opacity:.8;font-size:.9rem">Creada por Thiago Rojas</footer>
+</body>
+</html>
