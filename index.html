@@ -388,7 +388,33 @@ input:checked + .slider:before{transform:translateX(20px)}
         <input id="quickTeamSearch" list="pokemonNames" placeholder="Agregado rápido: escribí un Pokémon (ej.: swampert, gyarados, garchomp)…" autocomplete="off">
         <button class="primary small" id="quickTeamBtn">Buscar y agregar</button>
       </div>
-
+<div class="roster-picker">
+  <div class="roster-head">
+    <div>
+      <h3 style="margin:0">Añadir Pokémon</h3>
+      <div class="muted" id="rosterSpaceLabel" style="font-size:12.5px">Espacio 0 de 6</div>
+    </div>
+    <button type="button" class="small" id="loadMoreRosterBtn">Cargar más de PokéAPI</button>
+  </div>
+  <div class="roster-controls">
+    <div class="search-clear-wrap">
+      <input id="rosterSearch" class="field" placeholder="Buscar Pokémon..." autocomplete="off">
+      <button type="button" class="clear-x" id="rosterClearBtn" title="Limpiar">✕</button>
+    </div>
+    <select id="rosterRoleFilter" class="field">
+      <option value="all">Todos los roles</option>
+      <option value="Sweeper">Sweepers (Físico / Especial / Setup)</option>
+      <option value="Physical Sweeper">Sweeper físico</option>
+      <option value="Special Sweeper">Sweeper especial</option>
+      <option value="Wallbreaker">Rompemuros (Wallbreaker)</option>
+      <option value="Tank">Tanques / Muros (Tank / Wall)</option>
+      <option value="Support">Support</option>
+      <option value="Pivot">Pivot</option>
+      <option value="Versátil">Versátil</option>
+    </select>
+  </div>
+  <div class="roster-scroll" id="rosterGrid"></div>
+</div>
       <div class="teamgrid" id="teamSlots"></div>
       <div class="section"><h3>Diagnóstico inteligente del equipo</h3><div id="teamSummary" class="note">Agregá Pokémon para empezar a analizar tu equipo.</div></div>
       <div class="section"><h3>Qué hace cada Pokémon</h3><div id="teamRoles" class="twocol"></div></div>
