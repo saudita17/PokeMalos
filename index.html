@@ -1560,7 +1560,7 @@ document.addEventListener('DOMContentLoaded', () => {
       allPokemon = pData.results || [];
       allMoves = mData.results || [];
       rosterCatalog = allPokemon;
-renderRosterPicker();
+      renderRosterPicker();
       $('pokemonNames').innerHTML = allPokemon.map(p => `<option value="${esc(p.name)}"></option>`).join('');
       $('allMoveNames').innerHTML = allMoves.map(m => `<option value="${esc(m.name)}"></option>`).join('');
       $('status').textContent = `Base de datos lista: ${allPokemon.length} Pokémon y ${allMoves.length} movimientos disponibles.`;
@@ -2118,10 +2118,8 @@ renderRosterPicker();
     $('graveSlots').querySelectorAll('[data-grave-del]').forEach(b => b.addEventListener('click', () => {
       grave.splice(Number(b.dataset.graveDel), 1); saveTeam(); renderTeam();
     }));
-renderRosterPicker();
-  analyzeTeam();
-  renderLeader();
-}
+
+    renderRosterPicker();
     analyzeTeam();
     renderLeader();
   }
@@ -2434,157 +2432,159 @@ renderRosterPicker();
     renderTeam();
     notify(`${obj.name} guardado en el equipo.`, 'ok');
   });
-const STORE_FAVS = 'pokemalos_favs_v1';
-let favs = new Set(lsGet(STORE_FAVS, []));
-let rosterCatalog = [];
-let rosterLimit = 36;
-const rosterDetailCache = new Map();
 
-function normalizeRoleLabel(role) {
-  const map = {
-    'Physical Sweeper': 'Sweeper físico',
-    'Special Sweeper': 'Sweeper especial',
-    'Setup Sweeper': 'Setup Sweeper',
-    'Wallbreaker': 'Rompemuros',
-    'Tank': 'Tanque',
-    'Physical Wall': 'Muro físico',
-    'Special Wall': 'Muro especial',
-    'Support': 'Support',
-    'Pivot': 'Pivot',
-    'Versátil': 'Versátil'
-  };
-  return map[role] || role;
-}
+  const STORE_FAVS = 'pokemalos_favs_v1';
+  let favs = new Set(lsGet(STORE_FAVS, []));
+  let rosterCatalog = [];
+  let rosterLimit = 36;
+  const rosterDetailCache = new Map();
 
-function matchesRoleFilter(roles, filterVal) {
-  if (!filterVal || filterVal === 'all') return true;
-  if (filterVal === 'Sweeper') return roles.some(r => r.includes('Sweeper'));
-  if (filterVal === 'Tank') return roles.some(r => r.includes('Tank') || r.includes('Wall'));
-  return roles.includes(filterVal);
-}
+  function normalizeRoleLabel(role) {
+    const map = {
+      'Physical Sweeper': 'Sweeper físico',
+      'Special Sweeper': 'Sweeper especial',
+      'Setup Sweeper': 'Setup Sweeper',
+      'Wallbreaker': 'Rompemuros',
+      'Tank': 'Tanque',
+      'Physical Wall': 'Muro físico',
+      'Special Wall': 'Muro especial',
+      'Support': 'Support',
+      'Pivot': 'Pivot',
+      'Versátil': 'Versátil'
+    };
+    return map[role] || role;
+  }
 
-async function ensureRosterDetails(slugs) {
-  const missing = slugs.filter(s => !rosterDetailCache.has(s)).slice(0, 12);
-  if (!missing.length) return;
-  await Promise.all(missing.map(async (slug) => {
-    try {
-      const p = await api('/pokemon/' + encodeURIComponent(slug));
-      const types = p.types.sort((a, b) => a.slot - b.slot).map(x => x.type.name);
-      const roles = classify({ stats: p.stats, moves: p.moves, types });
-      rosterDetailCache.set(slug, {
-        name: p.name,
-        sprite: p.sprites.front_default || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png`,
-        types,
-        roles,
-        stats: p.stats,
-        ability: p.abilities[0]?.ability.name.replace(/-/g, ' ') || ''
-      });
-    } catch {
-      rosterDetailCache.set(slug, null);
-    }
-  }));
-}
+  function matchesRoleFilter(roles, filterVal) {
+    if (!filterVal || filterVal === 'all') return true;
+    if (filterVal === 'Sweeper') return roles.some(r => r.includes('Sweeper'));
+    if (filterVal === 'Tank') return roles.some(r => r.includes('Tank') || r.includes('Wall'));
+    return roles.includes(filterVal);
+  }
 
-async function renderRosterPicker() {
-  const grid = $('rosterGrid');
-  if (!grid) return;
-  $('rosterSpaceLabel').textContent = `Espacio ${team.length} de 6`;
-
-  const q = toPokeSlug($('rosterSearch')?.value || '');
-  const roleFilter = $('rosterRoleFilter')?.value || 'all';
-
-  const baseList = rosterCatalog.length
-    ? rosterCatalog
-    : Object.entries(DATA.pokemonIds).map(([name, id]) => ({
-        name,
-        url: `${API}/pokemon/${id}/`
-      }));
-
-  const filteredByName = q
-    ? baseList.filter(p => p.name.includes(q))
-    : baseList.slice(0, rosterLimit);
-
-  const pageSlice = filteredByName.slice(0, 36);
-  await ensureRosterDetails(pageSlice.map(p => toPokeSlug(p.name)));
-
-  const cards = pageSlice
-    .map(p => {
-      const slug = toPokeSlug(p.name);
-      const info = rosterDetailCache.get(slug);
-      if (!info) return null;
-      if (!matchesRoleFilter(info.roles, roleFilter)) return null;
-      const isFav = favs.has(slug);
-      return { slug, info, isFav };
-    })
-    .filter(Boolean);
-
-  cards.sort((a, b) => Number(b.isFav) - Number(a.isFav));
-
-  grid.innerHTML = cards.length ? cards.map(({ slug, info, isFav }) => `
-    <div class="poke-pick-card">
-      <div class="poke-pick-top">
-        <img src="${esc(info.sprite)}" alt="${esc(info.name)}" loading="lazy">
-        <div style="min-width:0;flex:1">
-          <strong style="text-transform:capitalize">${esc(info.name.replace(/-/g, ' '))}</strong>
-          <div class="types" style="margin-top:4px">${info.types.map(typeTag).join('')}</div>
-        </div>
-        <button type="button" class="fav-star ${isFav ? 'active' : ''}" data-fav="${esc(slug)}" title="Favorito">★</button>
-      </div>
-      <div class="role-chips">
-        ${info.roles.slice(0, 3).map(r => `<span class="role-pill">${esc(normalizeRoleLabel(r))}</span>`).join('')}
-      </div>
-      <button type="button" class="primary small" data-roster-add="${esc(slug)}">＋ Añadir</button>
-    </div>
-  `).join('') : '<div class="muted" style="grid-column:1/-1;font-size:13px">No hay Pokémon que coincidan con ese filtro (probá "Cargar más de PokéAPI" o cambiá el rol).</div>';
-
-  grid.querySelectorAll('[data-fav]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const slug = btn.dataset.fav;
-      if (favs.has(slug)) favs.delete(slug); else favs.add(slug);
-      lsSet(STORE_FAVS, [...favs]);
-      renderRosterPicker();
-    });
-  });
-
-  grid.querySelectorAll('[data-roster-add]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      if (team.length >= 6) { notify('Tu equipo ya tiene 6 Pokémon.', 'err'); return; }
-      const slug = btn.dataset.rosterAdd;
-      let info = rosterDetailCache.get(slug);
-      if (!info) {
-        await ensureRosterDetails([slug]);
-        info = rosterDetailCache.get(slug);
+  async function ensureRosterDetails(slugs) {
+    const missing = slugs.filter(s => !rosterDetailCache.has(s)).slice(0, 12);
+    if (!missing.length) return;
+    await Promise.all(missing.map(async (slug) => {
+      try {
+        const p = await api('/pokemon/' + encodeURIComponent(slug));
+        const types = p.types.sort((a, b) => a.slot - b.slot).map(x => x.type.name);
+        const roles = classify({ stats: p.stats, moves: p.moves, types });
+        rosterDetailCache.set(slug, {
+          name: p.name,
+          sprite: p.sprites.front_default || `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png`,
+          types,
+          roles,
+          stats: p.stats,
+          ability: p.abilities[0]?.ability.name.replace(/-/g, ' ') || ''
+        });
+      } catch {
+        rosterDetailCache.set(slug, null);
       }
-      if (!info) return;
-      team.push({
-        name: info.name.replace(/-/g, ' '),
-        level: 25,
-        types: info.types,
-        ability: info.ability,
-        item: '',
-        moves: [],
-        sprite: info.sprite,
-        stats: info.stats,
-        fainted: false
-      });
-      saveTeam();
-      renderTeam();
-      notify(`${info.name} añadido al equipo.`, 'ok');
-    });
-  });
-}
+    }));
+  }
 
-$('rosterSearch')?.addEventListener('input', () => renderRosterPicker());
-$('rosterClearBtn')?.addEventListener('click', () => {
-  $('rosterSearch').value = '';
-  renderRosterPicker();
-});
-$('rosterRoleFilter')?.addEventListener('change', () => renderRosterPicker());
-$('loadMoreRosterBtn')?.addEventListener('click', () => {
-  rosterCatalog = allPokemon.slice(0, 400);
-  rosterLimit = Math.min(400, rosterLimit + 60);
-  renderRosterPicker();
-});
+  async function renderRosterPicker() {
+    const grid = $('rosterGrid');
+    if (!grid) return;
+    $('rosterSpaceLabel').textContent = `Espacio ${team.length} de 6`;
+
+    const q = toPokeSlug($('rosterSearch')?.value || '');
+    const roleFilter = $('rosterRoleFilter')?.value || 'all';
+
+    const baseList = rosterCatalog.length
+      ? rosterCatalog
+      : Object.entries(DATA.pokemonIds).map(([name, id]) => ({
+          name,
+          url: `${API}/pokemon/${id}/`
+        }));
+
+    const filteredByName = q
+      ? baseList.filter(p => p.name.includes(q))
+      : baseList.slice(0, rosterLimit);
+
+    const pageSlice = filteredByName.slice(0, 36);
+    await ensureRosterDetails(pageSlice.map(p => toPokeSlug(p.name)));
+
+    const cards = pageSlice
+      .map(p => {
+        const slug = toPokeSlug(p.name);
+        const info = rosterDetailCache.get(slug);
+        if (!info) return null;
+        if (!matchesRoleFilter(info.roles, roleFilter)) return null;
+        const isFav = favs.has(slug);
+        return { slug, info, isFav };
+      })
+      .filter(Boolean);
+
+    cards.sort((a, b) => Number(b.isFav) - Number(a.isFav));
+
+    grid.innerHTML = cards.length ? cards.map(({ slug, info, isFav }) => `
+      <div class="poke-pick-card">
+        <div class="poke-pick-top">
+          <img src="${esc(info.sprite)}" alt="${esc(info.name)}" loading="lazy">
+          <div style="min-width:0;flex:1">
+            <strong style="text-transform:capitalize">${esc(info.name.replace(/-/g, ' '))}</strong>
+            <div class="types" style="margin-top:4px">${info.types.map(typeTag).join('')}</div>
+          </div>
+          <button type="button" class="fav-star ${isFav ? 'active' : ''}" data-fav="${esc(slug)}" title="Favorito">★</button>
+        </div>
+        <div class="role-chips">
+          ${info.roles.slice(0, 3).map(r => `<span class="role-pill">${esc(normalizeRoleLabel(r))}</span>`).join('')}
+        </div>
+        <button type="button" class="primary small" data-roster-add="${esc(slug)}">＋ Añadir</button>
+      </div>
+    `).join('') : '<div class="muted" style="grid-column:1/-1;font-size:13px">No hay Pokémon que coincidan con ese filtro (probá "Cargar más de PokéAPI" o cambiá el rol).</div>';
+
+    grid.querySelectorAll('[data-fav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.fav;
+        if (favs.has(slug)) favs.delete(slug); else favs.add(slug);
+        lsSet(STORE_FAVS, [...favs]);
+        renderRosterPicker();
+      });
+    });
+
+    grid.querySelectorAll('[data-roster-add]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (team.length >= 6) { notify('Tu equipo ya tiene 6 Pokémon.', 'err'); return; }
+        const slug = btn.dataset.rosterAdd;
+        let info = rosterDetailCache.get(slug);
+        if (!info) {
+          await ensureRosterDetails([slug]);
+          info = rosterDetailCache.get(slug);
+        }
+        if (!info) return;
+        team.push({
+          name: info.name.replace(/-/g, ' '),
+          level: 25,
+          types: info.types,
+          ability: info.ability,
+          item: '',
+          moves: [],
+          sprite: info.sprite,
+          stats: info.stats,
+          fainted: false
+        });
+        saveTeam();
+        renderTeam();
+        notify(`${info.name} añadido al equipo.`, 'ok');
+      });
+    });
+  }
+
+  $('rosterSearch')?.addEventListener('input', () => renderRosterPicker());
+  $('rosterClearBtn')?.addEventListener('click', () => {
+    $('rosterSearch').value = '';
+    renderRosterPicker();
+  });
+  $('rosterRoleFilter')?.addEventListener('change', () => renderRosterPicker());
+  $('loadMoreRosterBtn')?.addEventListener('click', () => {
+    rosterCatalog = allPokemon.slice(0, 400);
+    rosterLimit = Math.min(400, rosterLimit + 60);
+    renderRosterPicker();
+  });
+
   /* ===== SAFE INIT ===== */
   try {
     $('mType1').innerHTML = typeList.map(t => `<option value="${t}">${esc(typeEsNames[t] || t)}</option>`).join('');
