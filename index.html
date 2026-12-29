@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokemalos — Companion &amp; Nuzlocke</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --panel: #171d28;
+      --panel-2: #1f2736;
+      --text: #eef2f7;
+      --muted: #9aa7bd;
+      --accent: #ef4444;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: #2c374b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    button.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    main { max-width: 1220px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .meta { color: var(--muted); font-size: 0.88rem; margin: 4px 0 12px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-right: 6px;
+    }
+    .badge.ok { border-color: var(--ok); color: #86efac; }
+    .badge.warn { border-color: var(--warn); color: #fcd34d; }
+    .roster-list, .route-list { display: grid; gap: 8px; }
+    .item-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+    }
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .poke-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .poke-card img {
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 8px;
+    }
+    .moves { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.86rem; }
+    .hidden { display: none; }
+    .err { color: #fca5a5; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Pokemalos</h1>
+      <div id="editionSummary" class="meta" style="margin:0;"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <label for="editionSelect" class="hidden">Edición</label>
+      <select id="editionSelect" aria-label="Seleccionar edición"></select>
+      <div class="tabs">
+        <button id="tabBattles" class="active" type="button">Combates</button>
+        <button id="tabRoutes" type="button">Rutas (Nuzlocke)</button>
+        <button id="tabCalc" type="button">Tipos</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="viewBattles" class="grid-2">
+      <div class="card">
+        <h2 style="margin-top:0;">Líderes / Pruebas / Liga</h2>
+        <div id="battleList" class="roster-list"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;">Detalle del combate</h2>
+        <div id="battleDetail"></div>
+      </div>
+    </section>
+
+    <section id="viewRoutes" class="card hidden">
+      <h2 style="margin-top:0;">Rutas y ubicaciones independientes</h2>
+      <p class="meta">Cada entrada guarda su propio estado Nuzlocke en <code>localStorage</code> por edición y ruta.</p>
+      <div id="routeList" class="route-list"></div>
+    </section>
+
+    <section id="viewCalc" class="card hidden">
+      <h2 style="margin-top:0;">Calculadora de efectividad dual</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <select id="atkType"></select>
+        <select id="defType1"></select>
+        <select id="defType2"></select>
+      </div>
+      <div id="calcResult" class="badge"></div>
+    </section>
+
+    <div id="runtimeStatus" class="err" role="status"></div>
+  </main>
+
+  <script>
+    const ART_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="12" fill="#171d28"/><text x="48" y="54" text-anchor="middle" fill="#9aa7bd" font-size="12" font-family="sans-serif">PKMN</text></svg>'
+    );
+
+    const spriteUrl = (dexId) =>
+      dexId
+        ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${dexId}.png`
+        : ART_FALLBACK;
+
+    const TYPES = [
+      "Normal","Fuego","Agua","Planta","Eléctrico","Hielo","Lucha","Veneno",
+      "Tierra","Volador","Psíquico","Bicho","Roca","Fantasma","Dragón","Siniestro","Acero","Hada"
+    ];
+
+    const TYPE_CHART = {
+      Fuego: { Planta: 2, Hielo: 2, Bicho: 2, Acero: 2, Agua: 0.5, Roca: 0.5, Dragón: 0.5 },
+      Agua: { Fuego: 2, Tierra: 2, Roca: 2, Planta: 0.5, Dragón: 0.5 },
+      Planta: { Agua: 2, Tierra: 2, Roca: 2, Fuego: 0.5, Veneno: 0.5, Volador: 0.5, Bicho: 0.5, Dragón: 0.5, Acero: 0.5 },
+      Eléctrico: { Agua: 2, Volador: 2, Planta: 0.5, Dragón: 0.5, Tierra: 0 },
+      Hielo: { Planta: 2, Tierra: 2, Volador: 2, Dragón: 2, Fuego: 0.5, Agua: 0.5, Acero: 0.5 },
+      Lucha: { Normal: 2, Hielo: 2, Roca: 2, Siniestro: 2, Acero: 2, Veneno: 0.5, Volador: 0.5, Psíquico: 0.5, Bicho: 0.5, Hada: 0.5, Fantasma: 0 },
+      Tierra: { Fuego: 2, Eléctrico: 2, Veneno: 2, Roca: 2, Acero: 2, Planta: 0.5, Bicho: 0.5, Volador: 0 },
+      Volador: { Planta: 2, Lucha: 2, Bicho: 2, Eléctrico: 0.5, Roca: 0.5, Acero: 0.5 },
+      Psíquico: { Lucha: 2, Veneno: 2, Acero: 0.5, Siniestro: 0 },
+      Bicho: { Planta: 2, Psíquico: 2, Siniestro: 2, Fuego: 0.5, Lucha: 0.5, Veneno: 0.5, Volador: 0.5, Fantasma: 0.5, Acero: 0.5, Hada: 0.5 },
+      Roca: { Fuego: 2, Hielo: 2, Volador: 2, Bicho: 2, Lucha: 0.5, Tierra: 0.5, Acero: 0.5 },
+      Fantasma: { Psíquico: 2, Fantasma: 2, Siniestro: 0.5, Normal: 0 },
+      Dragón: { Dragón: 2, Acero: 0.5, Hada: 0 },
+      Siniestro: { Psíquico: 2, Fantasma: 2, Lucha: 0.5, Siniestro: 0.5, Hada: 0.5 },
+      Acero: { Hielo: 2, Roca: 2, Hada: 2, Fuego: 0.5, Agua: 0.5, Eléctrico: 0.5, Acero: 0.5 },
+      Hada: { Lucha: 2, Dragón: 2, Siniestro: 2, Fuego: 0.5, Veneno: 0.5, Acero: 0.5 },
+      Veneno: { Planta: 2, Hada: 2, Veneno: 0.5, Tierra: 0.5, Roca: 0.5, Fantasma: 0.5, Acero: 0 },
+      Normal: { Roca: 0.5, Acero: 0.5, Fantasma: 0 }
+    };
+
+    const mkMon = (name, dex, level, types = [], ability = "pending", item = "pending", moves = ["pending"]) =>
+      ({ name, dex, level, types, ability, item, moves });
+
+    const POKEMALOS_EDITIONS = {
+      rs: {
+        id: "rs",
+        name: "Rubí y Zafiro",
+        structure: "8 Gimnasios + Alto Mando + Campeón (Máximo)",
+        rematch: "No en campaña base",
+        versionDiffs: "Equipo Magma (Rubí) vs Equipo Aqua (Zafiro); exclusivas de especie y fósiles.",
+        battles: [
+          { role: "Gimnasio 1", name: "Petra (Roxanne)", location: "Ciudad Rustboro", team: [mkMon("Geodude", 74, 14, ["Roca","Tierra"]), mkMon("Nosepass", 299, 15, ["Roca"])] },
+          { role: "Gimnasio 2", name: "Marcial (Brawly)", location: "Pueblo Azuliza", team: [mkMon("Machop", 66, 17, ["Lucha"]), mkMon("Makuhita", 296, 18, ["Lucha"])] },
+          { role: "Gimnasio 3", name: "Erico (Wattson)", location: "Ciudad Malvalona", team: [mkMon("Magnemite", 81, 22, ["Eléctrico","Acero"]), mkMon("Voltorb", 100, 20, ["Eléctrico"]), mkMon("Magneton", 82, 23, ["Eléctrico","Acero"])] },
+          { role: "Gimnasio 4", name: "Candela (Flannery)", location: "Pueblo Lavacalda", team: [mkMon("Slugma", 218, 26, ["Fuego"]), mkMon("Slugma", 218, 26, ["Fuego"]), mkMon("Torkoal", 324, 28, ["Fuego"])] },
+          { role: "Gimnasio 5", name: "Norman", location: "Ciudad Petalia", team: [mkMon("Slaking", 289, 28, ["Normal"]), mkMon("Vigoroth", 288, 30, ["Normal"]), mkMon("Slaking", 289, 31, ["Normal"])] },
+          { role: "Gimnasio 6", name: "Alana (Winona)", location: "Ciudad Arborada", team: [mkMon("Swellow", 277, 31, ["Normal","Volador"]), mkMon("Pelipper", 279, 30, ["Agua","Volador"]), mkMon("Skarmory", 227, 32, ["Acero","Volador"]), mkMon("Altaria", 334, 33, ["Dragón","Volador"])] },
+          { role: "Gimnasio 7", name: "Vito y Leti (Tate & Liza)", location: "Ciudad Algaria", team: [mkMon("Lunatone", 337, 42, ["Roca","Psíquico"]), mkMon("Solrock", 338, 42, ["Roca","Psíquico"])] },
+          { role: "Gimnasio 8", name: "Plubio (Wallace)", location: "Ciudad Arrecípolis", team: [mkMon("Luvdisc", 370, 40, ["Agua"]), mkMon("Whiscash", 340, 42, ["Agua","Tierra"]), mkMon("Sealeo", 364, 40, ["Hielo","Agua"]), mkMon("Seaking", 119, 42, ["Agua"]), mkMon("Milotic", 350, 43, ["Agua"])] },
+          { role: "Alto Mando 1", name: "Sixto (Sidney)", location: "Liga Pokémon", team: [mkMon("Mightyena", 262, 46, ["Siniestro"]), mkMon("Cacturne", 332, 46, ["Planta","Siniestro"]), mkMon("Shiftry", 275, 48, ["Planta","Siniestro"]), mkMon("Sharpedo", 319, 48, ["Agua","Siniestro"]), mkMon("Absol", 359, 49, ["Siniestro"])] },
+          { role: "Alto Mando 2", name: "Fátima (Phoebe)", location: "Liga Pokémon", team: [mkMon("Dusclops", 356, 48, ["Fantasma"]), mkMon("Banette", 354, 49, ["Fantasma"]), mkMon("Banette", 354, 49, ["Fantasma"]), mkMon("Sableye", 302, 50, ["Siniestro","Fantasma"]), mkMon("Dusclops", 356, 51, ["Fantasma"])] },
+          { role: "Alto Mando 3", name: "Nívea (Glacia)", location: "Liga Pokémon", team: [mkMon("Glalie", 362, 50, ["Hielo"]), mkMon("Sealeo", 364, 50, ["Hielo","Agua"]), mkMon("Glalie", 362, 52, ["Hielo"]), mkMon("Sealeo", 364, 52, ["Hielo","Agua"]), mkMon("Walrein", 365, 53, ["Hielo","Agua"])] },
+          { role: "Alto Mando 4", name: "Dracón (Drake)", location: "Liga Pokémon", team: [mkMon("Shelgon", 372, 52, ["Dragón"]), mkMon("Altaria", 334, 54, ["Dragón","Volador"]), mkMon("Flygon", 330, 53, ["Tierra","Dragón"]), mkMon("Flygon", 330, 53, ["Tierra","Dragón"]), mkMon("Salamence", 373, 55, ["Dragón","Volador"])] },
+          { role: "Campeón", name: "Máximo (Steven)", location: "Liga Pokémon", team: [mkMon("Skarmory", 227, 57, ["Acero","Volador"]), mkMon("Cradily", 346, 56, ["Roca","Planta"]), mkMon("Claydol", 344, 55, ["Tierra","Psíquico"]), mkMon("Armaldo", 348, 56, ["Roca","Bicho"]), mkMon("Aggron", 306, 56, ["Acero","Roca"]), mkMon("Metagross", 376, 58, ["Acero","Psíquico"])] }
+        ],
+        routes: [
+          { id: "rs-r101", name: "Ruta 101", method: "Hierba alta", rate: "Varía por especie", levels: "Nv. 2-3", conditions: "Día/Noche sin efecto en Gen 3", diffs: "Igual en Rubí y Zafiro", encounters: ["Poochyena", "Zigzagoon", "Wurmple"] }
+        ]
+      },
+      dp: {
+        id: "dp",
+        name: "Diamante y Perla",
+        structure: "8 Gimnasios + Alto Mando + Campeona (Cintia)",
+        rematch: "Re-desafío en Liga Pokémon",
+        versionDiffs: "Dialga (Diamante) vs Palkia (Perla); exclusivas de edición.",
+        battles: [
+          { role: "Gimnasio 1", name: "Roco (Roark)", location: "Ciudad Pirita", team: [mkMon("Geodude", 74, 12, ["Roca","Tierra"]), mkMon("Onix", 95, 12, ["Roca","Tierra"]), mkMon("Cranidos", 408, 14, ["Roca"])] },
+          { role: "Gimnasio 2", name: "Gardenia", location: "Ciudad Vetusta", team: [mkMon("Cherubi", 420, 19, ["Planta"]), mkMon("Turtwig", 387, 19, ["Planta"]), mkMon("Roserade", 407, 22, ["Planta","Veneno"])] },
+          { role: "Gimnasio 3", name: "Brega (Maylene)", location: "Ciudad Rocavelo", team: [mkMon("Meditite", 307, 27, ["Lucha","Psíquico"]), mkMon("Machoke", 67, 27, ["Lucha"]), mkMon("Lucario", 448, 30, ["Lucha","Acero"])] },
+          { role: "Gimnasio 4", name: "Mananti (Crasher Wake)", location: "Ciudad Pradera", team: [mkMon("Gyarados", 130, 27, ["Agua","Volador"]), mkMon("Quagsire", 195, 27, ["Agua","Tierra"]), mkMon("Floatzel", 419, 30, ["Agua"])] },
+          { role: "Gimnasio 5", name: "Fantina", location: "Ciudad Corazón", team: [mkMon("Drifblim", 426, 32, ["Fantasma","Volador"]), mkMon("Gengar", 94, 34, ["Fantasma","Veneno"]), mkMon("Mismagius", 429, 36, ["Fantasma"])] },
+          { role: "Gimnasio 6", name: "Acerón (Byron)", location: "Ciudad Canal", team: [mkMon("Bronzor", 436, 36, ["Acero","Psíquico"]), mkMon("Steelix", 208, 36, ["Acero","Tierra"]), mkMon("Bastiodon", 411, 39, ["Roca","Acero"])] },
+          { role: "Gimnasio 7", name: "Inverna (Candice)", location: "Ciudad Puntaneva", team: [mkMon("Snover", 459, 38, ["Planta","Hielo"]), mkMon("Sneasel", 215, 38, ["Siniestro","Hielo"]), mkMon("Medicham", 308, 40, ["Lucha","Psíquico"]), mkMon("Abomasnow", 460, 42, ["Planta","Hielo"])] },
+          { role: "Gimnasio 8", name: "Lectro (Volkner)", location: "Ciudad Marina", team: [mkMon("Raichu", 26, 46, ["Eléctrico"]), mkMon("Ambipom", 424, 47, ["Normal"]), mkMon("Octillery", 224, 48, ["Agua"]), mkMon("Luxray", 405, 49, ["Eléctrico"])] },
+          { role: "Alto Mando 1", name: "Alejo (Aaron)", location: "Liga Pokémon", team: [mkMon("Dustox", 269, 53, ["Bicho","Veneno"]), mkMon("Beautifly", 267, 53, ["Bicho","Volador"]), mkMon("Heracross", 214, 54, ["Bicho","Lucha"]), mkMon("Vespiquen", 416, 54, ["Bicho","Volador"]), mkMon("Drapion", 452, 57, ["Veneno","Siniestro"])] },
+          { role: "Alto Mando 2", name: "Gaia (Bertha)", location: "Liga Pokémon", team: [mkMon("Quagsire", 195, 55, ["Agua","Tierra"]), mkMon("Whiscash", 340, 55, ["Agua","Tierra"]), mkMon("Golem", 76, 56, ["Roca","Tierra"]), mkMon("Sudowoodo", 185, 57, ["Roca"]), mkMon("Hippowdon", 450, 59, ["Tierra"])] },
+          { role: "Alto Mando 3", name: "Fausto (Flint)", location: "Liga Pokémon", team: [mkMon("Rapidash", 78, 58, ["Fuego"]), mkMon("Steelix", 208, 57, ["Acero","Tierra"]), mkMon("Lopunny", 428, 57, ["Normal"]), mkMon("Drifblim", 426, 58, ["Fantasma","Volador"]), mkMon("Infernape", 392, 61, ["Fuego","Lucha"])] },
+          { role: "Alto Mando 4", name: "Delos (Lucian)", location: "Liga Pokémon", team: [mkMon("Mr. Mime", 122, 59, ["Psíquico","Hada"]), mkMon("Girafarig", 203, 59, ["Normal","Psíquico"]), mkMon("Medicham", 308, 60, ["Lucha","Psíquico"]), mkMon("Alakazam", 65, 60, ["Psíquico"]), mkMon("Bronzong", 437, 63, ["Acero","Psíquico"])] },
+          { role: "Campeona", name: "Cintia (Cynthia)", location: "Liga Pokémon", team: [mkMon("Spiritomb", 442, 61, ["Fantasma","Siniestro"]), mkMon("Gastrodon", 423, 60, ["Agua","Tierra"]), mkMon("Roserade", 407, 60, ["Planta","Veneno"]), mkMon("Milotic", 350, 63, ["Agua"]), mkMon("Lucario", 448, 63, ["Lucha","Acero"]), mkMon("Garchomp", 445, 66, ["Dragón","Tierra"])] }
+        ],
+        routes: [
+          { id: "dp-r201", name: "Ruta 201", method: "Hierba alta", rate: "Varía por especie", levels: "Nv. 2-3", conditions: "Sin restricción", diffs: "Igual en Diamante y Perla", encounters: ["Starly", "Bidoof"] }
+        ]
+      },
+      bw: {
+        id: "bw",
+        name: "Negro y Blanco",
+        structure: "8 Gimnasios + Alto Mando + N / Mirto",
+        rematch: "Re-desafío post-Liga",
+        versionDiffs: "Reshiram / Ciudad Negra (Negro) vs Zekrom / Bosque Blanco (Blanco); Lirio vs Iris en Caolín.",
+        battles: [
+          { role: "Gimnasio 1", name: "Millo / Zeo / Maíz", location: "Ciudad Striaton", team: [mkMon("Lillipup", 506, 12, ["Normal"]), mkMon("Pansage", 511, 14, ["Planta"])] },
+          { role: "Gimnasio 2", name: "Aloe (Lenora)", location: "Ciudad Esmalte", team: [mkMon("Herdier", 507, 18, ["Normal"]), mkMon("Watchog", 505, 20, ["Normal"])] },
+          { role: "Gimnasio 3", name: "Camila (Burgh)", location: "Ciudad Porcelana", team: [mkMon("Whirlipede", 544, 21, ["Bicho","Veneno"]), mkMon("Dwebble", 557, 21, ["Bicho","Roca"]), mkMon("Leavanny", 542, 23, ["Bicho","Planta"])] },
+          { role: "Gimnasio 4", name: "Elena (Elesa)", location: "Ciudad Mayólica", team: [mkMon("Emolga", 587, 25, ["Eléctrico","Volador"]), mkMon("Emolga", 587, 25, ["Eléctrico","Volador"]), mkMon("Zebstrika", 523, 27, ["Eléctrico"])] },
+          { role: "Gimnasio 5", name: "Yakón (Clay)", location: "Ciudad Fayenza", team: [mkMon("Krokorok", 552, 29, ["Tierra","Siniestro"]), mkMon("Palpitoad", 536, 29, ["Agua","Tierra"]), mkMon("Excadrill", 530, 31, ["Tierra","Acero"])] },
+          { role: "Gimnasio 6", name: "Gerania (Skyla)", location: "Ciudad Loza", team: [mkMon("Swoobat", 528, 33, ["Psíquico","Volador"]), mkMon("Unfezant", 521, 33, ["Normal","Volador"]), mkMon("Swanna", 581, 35, ["Agua","Volador"])] },
+          { role: "Gimnasio 7", name: "Junco (Brycen)", location: "Ciudad Térmica", team: [mkMon("Vanillish", 583, 37, ["Hielo"]), mkMon("Cryogonal", 615, 37, ["Hielo"]), mkMon("Beartic", 614, 39, ["Hielo"])] },
+          { role: "Gimnasio 8", name: "Lirio / Iris", location: "Ciudad Caolín", team: [mkMon("Fraxure", 611, 41, ["Dragón"]), mkMon("Druddigon", 621, 41, ["Dragón"]), mkMon("Haxorus", 612, 43, ["Dragón"])] },
+          { role: "Alto Mando 1", name: "Aza (Shauntal)", location: "Liga Pokémon", team: [mkMon("Cofagrigus", 563, 48, ["Fantasma"]), mkMon("Jellicent", 593, 48, ["Agua","Fantasma"]), mkMon("Golurk", 623, 48, ["Tierra","Fantasma"]), mkMon("Chandelure", 609, 50, ["Fantasma","Fuego"])] },
+          { role: "Alto Mando 2", name: "Sébastien (Grimsley)", location: "Liga Pokémon", team: [mkMon("Scrafty", 560, 48, ["Siniestro","Lucha"]), mkMon("Liepard", 510, 48, ["Siniestro"]), mkMon("Krookodile", 553, 48, ["Tierra","Siniestro"]), mkMon("Bisharp", 625, 50, ["Siniestro","Acero"])] },
+          { role: "Alto Mando 3", name: "Catleya (Caitlin)", location: "Liga Pokémon", team: [mkMon("Reuniclus", 579, 48, ["Psíquico"]), mkMon("Musharna", 518, 48, ["Psíquico"]), mkMon("Sigilyph", 561, 48, ["Psíquico","Volador"]), mkMon("Gothitelle", 576, 50, ["Psíquico"])] },
+          { role: "Alto Mando 4", name: "Aurelio (Marshal)", location: "Liga Pokémon", team: [mkMon("Throh", 538, 48, ["Lucha"]), mkMon("Sawk", 539, 48, ["Lucha"]), mkMon("Conkeldurr", 534, 48, ["Lucha"]), mkMon("Mienshao", 620, 50, ["Lucha"])] },
+          { role: "Historia / Clímax", name: "N (Castillo)", location: "Castillo de N", team: [mkMon("Carracosta", 565, 50, ["Agua","Roca"]), mkMon("Vanilluxe", 584, 50, ["Hielo"]), mkMon("Archeops", 567, 50, ["Roca","Volador"]), mkMon("Zoroark", 571, 50, ["Siniestro"]), mkMon("Klinklang", 601, 50, ["Acero"]), mkMon("Zekrom", 644, 52, ["Dragón","Eléctrico"])] },
+          { role: "Campeón (Post-Liga)", name: "Mirto (Alder)", location: "Liga Pokémon", team: [mkMon("Accelgor", 617, 75, ["Bicho"]), mkMon("Bouffalant", 626, 75, ["Normal"]), mkMon("Druddigon", 621, 75, ["Dragón"]), mkMon("Vanilluxe", 584, 75, ["Hielo"]), mkMon("Escavalier", 589, 75, ["Bicho","Acero"]), mkMon("Volcarona", 637, 77, ["Bicho","Fuego"])] }
+        ],
+        routes: [
+          { id: "bw-r1", name: "Ruta 1", method: "Hierba alta", rate: "Varía por especie", levels: "Nv. 2-4", conditions: "Estaciones de Teselia", diffs: "Misma tabla base", encounters: ["Patrat", "Lillipup"] }
+        ]
+      },
+      b2w2: {
+        id: "b2w2",
+        name: "Negro 2 y Blanco 2",
+        structure: "8 Gimnasios + Alto Mando + Campeona (Iris)",
+        rematch: "Torneo Mundial / Modo Reto",
+        versionDiffs: "Kyurem Negro / Negro 2 vs Kyurem Blanco / Blanco 2; llaves de dificultad.",
+        battles: [
+          { role: "Gimnasio 1", name: "Cheren", location: "Ciudad Engobe", team: [mkMon("Patrat", 504, 11, ["Normal"]), mkMon("Lillipup", 506, 13, ["Normal"])] },
+          { role: "Gimnasio 2", name: "Hiedra (Roxie)", location: "Ciudad Hormigón", team: [mkMon("Koffing", 109, 16, ["Veneno"]), mkMon("Whirlipede", 544, 18, ["Bicho","Veneno"])] },
+          { role: "Gimnasio 3", name: "Camila (Burgh)", location: "Ciudad Porcelana", team: [mkMon("Swadloon", 541, 22, ["Bicho","Planta"]), mkMon("Dwebble", 557, 22, ["Bicho","Roca"]), mkMon("Leavanny", 542, 24, ["Bicho","Planta"])] },
+          { role: "Gimnasio 4", name: "Elena (Elesa)", location: "Ciudad Mayólica", team: [mkMon("Emolga", 587, 28, ["Eléctrico","Volador"]), mkMon("Flaaffy", 180, 28, ["Eléctrico"]), mkMon("Zebstrika", 523, 30, ["Eléctrico"])] },
+          { role: "Gimnasio 5", name: "Yakón (Clay)", location: "Ciudad Fayenza", team: [mkMon("Krokorok", 552, 31, ["Tierra","Siniestro"]), mkMon("Sandslash", 28, 31, ["Tierra"]), mkMon("Excadrill", 530, 33, ["Tierra","Acero"])] },
+          { role: "Gimnasio 6", name: "Gerania (Skyla)", location: "Ciudad Loza", team: [mkMon("Swoobat", 528, 37, ["Psíquico","Volador"]), mkMon("Skarmory", 227, 37, ["Acero","Volador"]), mkMon("Swanna", 581, 39, ["Agua","Volador"])] },
+          { role: "Gimnasio 7", name: "Lirio (Drayden)", location: "Ciudad Caolín", team: [mkMon("Druddigon", 621, 46, ["Dragón"]), mkMon("Flygon", 330, 46, ["Tierra","Dragón"]), mkMon("Haxorus", 612, 48, ["Dragón"])] },
+          { role: "Gimnasio 8", name: "Sipán (Marlon)", location: "Ciudad Marga", team: [mkMon("Carracosta", 565, 49, ["Agua","Roca"]), mkMon("Wailord", 321, 49, ["Agua"]), mkMon("Jellicent", 593, 51, ["Agua","Fantasma"])] },
+          { role: "Alto Mando 1", name: "Aza (Shauntal)", location: "Liga Pokémon", team: [mkMon("Cofagrigus", 563, 56, ["Fantasma"]), mkMon("Drifblim", 426, 56, ["Fantasma","Volador"]), mkMon("Golurk", 623, 56, ["Tierra","Fantasma"]), mkMon("Chandelure", 609, 58, ["Fantasma","Fuego"])] },
+          { role: "Alto Mando 2", name: "Sébastien (Grimsley)", location: "Liga Pokémon", team: [mkMon("Liepard", 510, 56, ["Siniestro"]), mkMon("Scrafty", 560, 56, ["Siniestro","Lucha"]), mkMon("Krookodile", 553, 56, ["Tierra","Siniestro"]), mkMon("Bisharp", 625, 58, ["Siniestro","Acero"])] },
+          { role: "Alto Mando 3", name: "Catleya (Caitlin)", location: "Liga Pokémon", team: [mkMon("Musharna", 518, 56, ["Psíquico"]), mkMon("Sigilyph", 561, 56, ["Psíquico","Volador"]), mkMon("Reuniclus", 579, 56, ["Psíquico"]), mkMon("Gothitelle", 576, 58, ["Psíquico"])] },
+          { role: "Alto Mando 4", name: "Aurelio (Marshal)", location: "Liga Pokémon", team: [mkMon("Throh", 538, 56, ["Lucha"]), mkMon("Sawk", 539, 56, ["Lucha"]), mkMon("Mienshao", 620, 56, ["Lucha"]), mkMon("Conkeldurr", 534, 58, ["Lucha"])] },
+          { role: "Campeona", name: "Iris", location: "Liga Pokémon", team: [mkMon("Hydreigon", 635, 57, ["Siniestro","Dragón"]), mkMon("Druddigon", 621, 57, ["Dragón"]), mkMon("Aggron", 306, 57, ["Acero","Roca"]), mkMon("Archeops", 567, 57, ["Roca","Volador"]), mkMon("Lapras", 131, 57, ["Agua","Hielo"]), mkMon("Haxorus", 612, 59, ["Dragón"])] }
+        ],
+        routes: [
+          { id: "b2w2-r19", name: "Ruta 19", method: "Hierba alta", rate: "Varía por especie", levels: "Nv. 2-4", conditions: "Acceso inicial", diffs: "Igual en N2 y B2", encounters: ["Patrat", "Purrloin"] }
+        ]
+      },
+      xy: {
+        id: "xy",
+        name: "X e Y",
+        structure: "8 Gimnasios + Alto Mando + Campeona (Dianta)",
+        rematch: "Castillo de Combate",
+        versionDiffs: "Xerneas / Megapiedras exclusivas (X) vs Yveltal / Megapiedras exclusivas (Y).",
+        battles: [
+          { role: "Gimnasio 1", name: "Violeta (Viola)", location: "Ciudad Novarte", team: [mkMon("Surskit", 283, 10, ["Bicho","Agua"]), mkMon("Vivillon", 666, 12, ["Bicho","Volador"])] },
+          { role: "Gimnasio 2", name: "Lino (Grant)", location: "Ciudad Relieve", team: [mkMon("Amaura", 698, 25, ["Roca","Hielo"]), mkMon("Tyrunt", 696, 25, ["Roca","Dragón"])] },
+          { role: "Gimnasio 3", name: "Corelia (Korrina)", location: "Ciudad Yantra", team: [mkMon("Mienfoo", 619, 29, ["Lucha"]), mkMon("Machoke", 67, 28, ["Lucha"]), mkMon("Hawlucha", 701, 32, ["Lucha","Volador"])] },
+          { role: "Gimnasio 4", name: "Amaro (Ramos)", location: "Ciudad Témpera", team: [mkMon("Jumpluff", 189, 30, ["Planta","Volador"]), mkMon("Weepinbell", 70, 31, ["Planta","Veneno"]), mkMon("Gogoat", 673, 34, ["Planta"])] },
+          { role: "Gimnasio 5", name: "Lem (Clemont)", location: "Ciudad Luminalia", team: [mkMon("Emolga", 587, 35, ["Eléctrico","Volador"]), mkMon("Magneton", 82, 35, ["Eléctrico","Acero"]), mkMon("Heliolisk", 695, 37, ["Eléctrico","Normal"])] },
+          { role: "Gimnasio 6", name: "Valeria", location: "Ciudad Romantis", team: [mkMon("Mr. Mime", 122, 39, ["Psíquico","Hada"]), mkMon("Mawile", 303, 38, ["Acero","Hada"]), mkMon("Sylveon", 700, 42, ["Hada"])] },
+          { role: "Gimnasio 7", name: "Ástrid (Olympia)", location: "Ciudad Fluxus", team: [mkMon("Sigilyph", 561, 44, ["Psíquico","Volador"]), mkMon("Slowking", 199, 45, ["Agua","Psíquico"]), mkMon("Meowstic", 678, 48, ["Psíquico"])] },
+          { role: "Gimnasio 8", name: "Édel (Wulfric)", location: "Ciudad Fractal", team: [mkMon("Abomasnow", 460, 56, ["Planta","Hielo"]), mkMon("Cryogonal", 615, 55, ["Hielo"]), mkMon("Avalugg", 713, 59, ["Hielo"])] },
+          { role: "Alto Mando 1", name: "Narciso (Wikstrom)", location: "Liga Pokémon", team: [mkMon("Klefki", 707, 63, ["Acero","Hada"]), mkMon("Probopass", 476, 63, ["Roca","Acero"]), mkMon("Scizor", 212, 63, ["Bicho","Acero"]), mkMon("Aegislash", 681, 65, ["Acero","Fantasma"])] },
+          { role: "Alto Mando 2", name: "Malva", location: "Liga Pokémon", team: [mkMon("Pyroar", 668, 63, ["Fuego","Normal"]), mkMon("Torkoal", 324, 63, ["Fuego"]), mkMon("Chandelure", 609, 63, ["Fantasma","Fuego"]), mkMon("Talonflame", 663, 65, ["Fuego","Volador"])] },
+          { role: "Alto Mando 3", name: "Drácena (Drasna)", location: "Liga Pokémon", team: [mkMon("Dragalge", 691, 63, ["Veneno","Dragón"]), mkMon("Altaria", 334, 63, ["Dragón","Volador"]), mkMon("Druddigon", 621, 63, ["Dragón"]), mkMon("Noivern", 715, 65, ["Volador","Dragón"])] },
+          { role: "Alto Mando 4", name: "Tileo (Siebold)", location: "Liga Pokémon", team: [mkMon("Clawitzer", 693, 63, ["Agua"]), mkMon("Starmie", 121, 63, ["Agua","Psíquico"]), mkMon("Gyarados", 130, 63, ["Agua","Volador"]), mkMon("Barbaracle", 689, 65, ["Roca","Agua"])] },
+          { role: "Campeona", name: "Dianta (Diantha)", location: "Liga Pokémon", team: [mkMon("Hawlucha", 701, 64, ["Lucha","Volador"]), mkMon("Aurorus", 699, 65, ["Roca","Hielo"]), mkMon("Tyrantrum", 697, 65, ["Roca","Dragón"]), mkMon("Gourgeist", 711, 65, ["Fantasma","Planta"]), mkMon("Goodra", 706, 66, ["Dragón"]), mkMon("Gardevoir", 282, 68, ["Psíquico","Hada"], "pending", "Gardevoirite", ["pending"])] }
+        ],
+        routes: [
+          { id: "xy-r2", name: "Ruta 2", method: "Hierba alta", rate: "Varía por especie", levels: "Nv. 2-4", conditions: "Sin restricción", diffs: "Igual en X e Y", encounters: ["Pidgey", "Bunelby", "Fletchling"] }
+        ]
+      },
+      oras: {
+        id: "oras",
+        name: "Rubí Omega y Zafiro Alfa",
+        structure: "8 Gimnasios + Alto Mando + Campeón (Máximo)",
+        rematch: "Re-desafío post-Liga en Liga Pokémon",
+        versionDiffs: "Groudon Primigenio (RO) vs Kyogre Primigenio (ZA); exclusivas de especie.",
+        battles: [
+          { role: "Gimnasio 1", name: "Petra (Roxanne)", location: "Ciudad Rustboro", team: [mkMon("Geodude", 74, 12, ["Roca","Tierra"]), mkMon("Nosepass", 299, 14, ["Roca"])] },
+          { role: "Gimnasio 2", name: "Marcial (Brawly)", location: "Pueblo Azuliza", team: [mkMon("Machop", 66, 14, ["Lucha"]), mkMon("Makuhita", 296, 16, ["Lucha"])] },
+          { role: "Gimnasio 3", name: "Erico (Wattson)", location: "Ciudad Malvalona", team: [mkMon("Magnemite", 81, 19, ["Eléctrico","Acero"]), mkMon("Voltorb", 100, 19, ["Eléctrico"]), mkMon("Magneton", 82, 21, ["Eléctrico","Acero"])] },
+          { role: "Gimnasio 4", name: "Candela (Flannery)", location: "Pueblo Lavacalda", team: [mkMon("Slugma", 218, 26, ["Fuego"]), mkMon("Numel", 322, 26, ["Fuego","Tierra"]), mkMon("Torkoal", 324, 28, ["Fuego"])] },
+          { role: "Gimnasio 5", name: "Norman", location: "Ciudad Petalia", team: [mkMon("Slaking", 289, 28, ["Normal"]), mkMon("Vigoroth", 288, 28, ["Normal"]), mkMon("Slaking", 289, 30, ["Normal"])] },
+          { role: "Gimnasio 6", name: "Alana (Winona)", location: "Ciudad Arborada", team: [mkMon("Swellow", 277, 33, ["Normal","Volador"]), mkMon("Pelipper", 279, 33, ["Agua","Volador"]), mkMon("Skarmory", 227, 33, ["Acero","Volador"]), mkMon("Altaria", 334, 35, ["Dragón","Volador"])] },
+          { role: "Gimnasio 7", name: "Leti y Vito (Liza & Tate)", location: "Ciudad Algaria", team: [mkMon("Lunatone", 337, 45, ["Roca","Psíquico"]), mkMon("Solrock", 338, 45, ["Roca","Psíquico"])] },
+          { role: "Gimnasio 8", name: "Plubio (Wallace)", location: "Ciudad Arrecípolis", team: [mkMon("Luvdisc", 370, 44, ["Agua"]), mkMon("Whiscash", 340, 44, ["Agua","Tierra"]), mkMon("Sealeo", 364, 44, ["Hielo","Agua"]), mkMon("Seaking", 119, 44, ["Agua"]), mkMon("Milotic", 350, 46, ["Agua"])] },
+          { role: "Alto Mando 1", name: "Sixto (Sidney)", location: "Liga Pokémon", team: [mkMon("Mightyena", 262, 50, ["Siniestro"]), mkMon("Shiftry", 275, 50, ["Planta","Siniestro"]), mkMon("Cacturne", 332, 50, ["Planta","Siniestro"]), mkMon("Sharpedo", 319, 50, ["Agua","Siniestro"]), mkMon("Absol", 359, 52, ["Siniestro"])] },
+          { role: "Alto Mando 2", name: "Fátima (Phoebe)", location: "Liga Pokémon", team: [mkMon("Dusclops", 356, 51, ["Fantasma"]), mkMon("Banette", 354, 51, ["Fantasma"]), mkMon("Sableye", 302, 51, ["Siniestro","Fantasma"]), mkMon("Banette", 354, 51, ["Fantasma"]), mkMon("Dusknoir", 477, 53, ["Fantasma"])] },
+          { role: "Alto Mando 3", name: "Nívea (Glacia)", location: "Liga Pokémon", team: [mkMon("Glalie", 362, 52, ["Hielo"]), mkMon("Froslass", 478, 52, ["Hielo","Fantasma"]), mkMon("Glalie", 362, 52, ["Hielo"]), mkMon("Froslass", 478, 52, ["Hielo","Fantasma"]), mkMon("Walrein", 365, 54, ["Hielo","Agua"])] },
+          { role: "Alto Mando 4", name: "Dracón (Drake)", location: "Liga Pokémon", team: [mkMon("Altaria", 334, 53, ["Dragón","Volador"]), mkMon("Flygon", 330, 53, ["Tierra","Dragón"]), mkMon("Kingdra", 230, 53, ["Agua","Dragón"]), mkMon("Flygon", 330, 53, ["Tierra","Dragón"]), mkMon("Salamence", 373, 55, ["Dragón","Volador"])] },
+          { role: "Campeón", name: "Máximo (Steven)", location: "Liga Pokémon", team: [mkMon("Skarmory", 227, 57, ["Acero","Volador"]), mkMon("Claydol", 344, 57, ["Tierra","Psíquico"]), mkMon("Aggron", 306, 57, ["Acero","Roca"]), mkMon("Cradily", 346, 57, ["Roca","Planta"]), mkMon("Armaldo", 348, 57, ["Roca","Bicho"]), mkMon("Metagross", 376, 59, ["Acero","Psíquico"], "Clear Body", "Metagrossite", ["Bullet Punch","pending"])] }
+        ],
+        routes: [
+          { id: "oras-r101", name: "Ruta 101", method: "Hierba alta", rate: "Varía por especie", levels: "Nv. 2-3", conditions: "DexNav disponible", diffs: "Igual en RO y ZA", encounters: ["Poochyena", "Zigzagoon", "Wurmple"] }
+        ]
+      },
+      sm: {
+        id: "sm",
+        name: "Sol y Luna",
+        structure: "Recorrido Insular: Capitanes de Prueba + Kahunas + Liga",
+        rematch: "Defensa del título en Monte Lanakila",
+        versionDiffs: "Solgaleo (Sol) vs Lunala (Luna); ciclo horario invertido.",
+        battles: [
+          { role: "Prueba 1 (Melemele)", name: "Liam (Ilima) — Dominante", location: "Cueva Sotobosque", team: [mkMon("Gumshoos", 735, 0, ["Normal"], "pending", "pending", ["pending"])] },
+          { role: "Prueba 2 (Akala)", name: "Nereida (Lana) — Dominante", location: "Colina Saltagua", team: [mkMon("Wishiwashi", 746, 0, ["Agua"], "Schooling", "pending", ["pending"])] },
+          { role: "Prueba 3 (Akala)", name: "Kiawe — Dominante", location: "Parque Volcánico Wela", team: [mkMon("Salazzle", 758, 0, ["Veneno","Fuego"], "pending", "pending", ["pending"])] },
+          { role: "Prueba 4 (Akala)", name: "Lulú (Mallow) — Dominante", location: "Jungla Umbría", team: [mkMon("Lurantis", 754, 0, ["Planta"], "pending", "pending", ["pending"])] },
+          { role: "Prueba 5 (Ula'ula)", name: "Chris (Sophocles) — Dominante", location: "Observatorio Hokulani", team: [mkMon("Vikavolt", 738, 0, ["Bicho","Eléctrico"], "pending", "pending", ["pending"])] },
+          { role: "Prueba 6 (Ula'ula)", name: "Roxy (Acerola) — Dominante", location: "Supermercado Ultraganga", team: [mkMon("Mimikyu", 778, 0, ["Fantasma","Hada"], "Disguise", "pending", ["pending"])] },
+          { role: "Kahunas / Liga", name: "Kahunas y Alto Mando de Alola", location: "Monte Lanakila", team: [mkMon("Kommo-o", 784, 0, ["Dragón","Lucha"], "pending", "pending", ["pending"])] }
+        ],
+        routes: [
+          { id: "sm-r1", name: "Ruta 1 (Melemele)", method: "Hierba alta", rate: "Varía por especie", levels: "Nv. 2-5", conditions: "Día/Noche", diffs: "Yungoos/Gumshoos vs Rattata Alola", encounters: ["Yungoos", "Caterpie", "Pikipek"] }
+        ]
+      },
+      usum: {
+        id: "usum",
+        name: "Ultrasol y Ultraluna",
+        structure: "Recorrido Insular: Capitanes de Prueba + Kahunas + Liga",
+        rematch: "Defensa del título + Episodio RR",
+        versionDiffs: "Necrozma Melena Crepuscular (US) vs Necrozma Alas del Alba (UL); aliados dominantes distintos.",
+        battles: [
+          { role: "Prueba 1 (Melemele)", name: "Liam — Dominante", location: "Cueva Sotobosque", team: [mkMon("Gumshoos", 735, 0, ["Normal"], "pending", "pending", ["pending"])] },
+          { role: "Prueba 2 (Akala)", name: "Nereida — Dominante", location: "Colina Saltagua", team: [mkMon("Araquanid", 752, 0, ["Agua","Bicho"], "pending", "pending", ["pending"])] },
+          { role: "Prueba 3 (Akala)", name: "Kiawe — Dominante", location: "Parque Volcánico Wela", team: [mkMon("Marowak", 105, 0, ["Fuego","Fantasma"], "pending", "pending", ["pending"])] },
+          { role: "Prueba 4 (Akala)", name: "Lulú — Dominante", location: "Jungla Umbría", team: [mkMon("Lurantis", 754, 0, ["Planta"], "pending", "pending", ["pending"])] },
+          { role: "Prueba 5 (Ula'ula)", name: "Chris — Dominante", location: "Observatorio Hokulani", team: [mkMon("Togedemaru", 777, 0, ["Eléctrico","Acero"], "pending", "pending", ["pending"])] },
+          { role: "Prueba 6 (Ula'ula)", name: "Roxy — Dominante", location: "Supermercado Ultraganga", team: [mkMon("Mimikyu", 778, 0, ["Fantasma","Hada"], "Disguise", "pending", ["pending"])] },
+          { role: "Prueba 7 (Poni)", name: "Zarala (Mina)", location: "Aldea Marina", team: [mkMon("Ribombee", 743, 0, ["Bicho","Hada"], "pending", "pending", ["pending"])] }
+        ],
+        routes: [
+          { id: "usum-r1", name: "Ruta 1 (US/UL)", method: "Hierba alta", rate: "Varía por especie", levels: "Nv. 2-5", conditions: "Día/Noche", diffs: "Exclusivas de versión", encounters: ["Pikipek", "Grubbin", "Ledyba"] }
+        ]
+      },
+      swsh: {
+        id: "swsh",
+        name: "Espada y Escudo",
+        structure: "8 Gimnasios (Estadios) + Copa de Campeones (sin Alto Mando)",
+        rematch: "Torneo de Campeones en Wyndon",
+        versionDiffs: "Escritorio/Allister (Gimnasio 4), Pedro/Melony (Gimnasio 6), Zacian (Espada) vs Zamazenta (Escudo).",
+        battles: [
+          { role: "Gimnasio 1", name: "Percy (Milo)", location: "Estadio Verde", team: [mkMon("Gossifleur", 829, 19, ["Planta"]), mkMon("Eldegoss", 830, 20, ["Planta"])] },
+          { role: "Gimnasio 2", name: "Naboru (Nessa)", location: "Estadio Pincel", team: [mkMon("Goldeen", 118, 22, ["Agua"]), mkMon("Arrokuda", 846, 23, ["Agua"]), mkMon("Drednaw", 834, 24, ["Agua","Roca"])] },
+          { role: "Gimnasio 3", name: "Kabu", location: "Estadio Chistera", team: [mkMon("Ninetales", 38, 25, ["Fuego"]), mkMon("Arcanine", 59, 25, ["Fuego"]), mkMon("Centiskorch", 851, 27, ["Fuego","Bicho"])] },
+          { role: "Gimnasio 4", name: "Escritorio / Alistair", location: "Estadio Ladera", team: [mkMon("Hitmontop", 237, 34, ["Lucha"]), mkMon("Pangoro", 675, 35, ["Lucha","Siniestro"]), mkMon("Sirfetch'd", 865, 36, ["Lucha"])] },
+          { role: "Gimnasio 5", name: "Sally (Opal)", location: "Estadio Plié", team: [mkMon("Weezing", 110, 36, ["Veneno","Hada"]), mkMon("Mawile", 303, 36, ["Acero","Hada"]), mkMon("Togekiss", 468, 37, ["Hada","Volador"]), mkMon("Alcremie", 869, 38, ["Hada"])] },
+          { role: "Gimnasio 6", name: "Pedro / Melony", location: "Estadio Artejo", team: [mkMon("Barbaracle", 689, 40, ["Roca","Agua"]), mkMon("Shuckle", 213, 40, ["Bicho","Roca"]), mkMon("Coalossal", 839, 42, ["Roca","Fuego"])] },
+          { role: "Gimnasio 7", name: "Roxy (Piers)", location: "Estadio Aureola", team: [mkMon("Scrafty", 560, 44, ["Siniestro","Lucha"]), mkMon("Malamar", 687, 45, ["Siniestro","Psíquico"]), mkMon("Skuntank", 435, 45, ["Veneno","Siniestro"]), mkMon("Obstagoon", 862, 46, ["Siniestro","Normal"])] },
+          { role: "Gimnasio 8", name: "Raihan", location: "Estadio Dragón", team: [mkMon("Gigalith", 526, 46, ["Roca"]), mkMon("Flygon", 330, 47, ["Tierra","Dragón"]), mkMon("Sandaconda", 844, 47, ["Tierra"]), mkMon("Duraludon", 884, 48, ["Acero","Dragón"])] },
+          { role: "Campeón", name: "Lionel (Leon)", location: "Estadio de Winstrates / Wyndon", team: [mkMon("Aegislash", 681, 62, ["Acero","Fantasma"]), mkMon("Dragapult", 887, 62, ["Dragón","Fantasma"]), mkMon("Haxorus", 612, 63, ["Dragón"]), mkMon("Seismitoad", 537, 64, ["Agua","Tierra"]), mkMon("Cinderace", 815, 64, ["Fuego"]), mkMon("Charizard", 6, 65, ["Fuego","Volador"], "Blaze", "Gigantamax", ["pending"])] }
+        ],
+        routes: [
+          { id: "swsh-r1", name: "Ruta 1", method: "Hierba alta / Overworld", rate: "Varía por especie", levels: "Nv. 2-5", conditions: "Clima rotativo", diffs: "Exclusivas Espada/Escudo", encounters: ["Skwovet", "Rookidee", "Wooloo"] }
+        ]
+      },
+      bdsp: {
+        id: "bdsp",
+        name: "Diamante Brillante y Perla Reluciente",
+        structure: "8 Gimnasios + Alto Mando + Campeona (Cintia)",
+        rematch: "2 rondas de revancha post-Liga",
+        versionDiffs: "Dialga (DB) vs Palkia (PR); exclusivas de versión.",
+        battles: [
+          { role: "Gimnasio 1", name: "Roco (Roark)", location: "Ciudad Pirita", team: [mkMon("Geodude", 74, 12, ["Roca","Tierra"]), mkMon("Onix", 95, 12, ["Roca","Tierra"]), mkMon("Cranidos", 408, 14, ["Roca"])] },
+          { role: "Gimnasio 2", name: "Gardenia", location: "Ciudad Vetusta", team: [mkMon("Turtwig", 387, 19, ["Planta"]), mkMon("Cherrim", 421, 20, ["Planta"]), mkMon("Roserade", 407, 22, ["Planta","Veneno"])] },
+          { role: "Gimnasio 3", name: "Brega (Maylene)", location: "Ciudad Rocavelo", team: [mkMon("Meditite", 307, 27, ["Lucha","Psíquico"]), mkMon("Machoke", 67, 28, ["Lucha"]), mkMon("Lucario", 448, 30, ["Lucha","Acero"])] },
+          { role: "Gimnasio 4", name: "Mananti (Crasher Wake)", location: "Ciudad Pradera", team: [mkMon("Gyarados", 130, 27, ["Agua","Volador"]), mkMon("Quagsire", 195, 27, ["Agua","Tierra"]), mkMon("Floatzel", 419, 30, ["Agua"])] },
+          { role: "Gimnasio 5", name: "Fantina", location: "Ciudad Corazón", team: [mkMon("Drifblim", 426, 32, ["Fantasma","Volador"]), mkMon("Gengar", 94, 34, ["Fantasma","Veneno"]), mkMon("Mismagius", 429, 36, ["Fantasma"])] },
+          { role: "Gimnasio 6", name: "Acerón (Byron)", location: "Ciudad Canal", team: [mkMon("Bronzor", 436, 36, ["Acero","Psíquico"]), mkMon("Steelix", 208, 36, ["Acero","Tierra"]), mkMon("Bastiodon", 411, 39, ["Roca","Acero"])] },
+          { role: "Gimnasio 7", name: "Inverna (Candice)", location: "Ciudad Puntaneva", team: [mkMon("Sneasel", 215, 40, ["Siniestro","Hielo"]), mkMon("Piloswine", 221, 40, ["Hielo","Tierra"]), mkMon("Abomasnow", 460, 42, ["Planta","Hielo"]), mkMon("Froslass", 478, 44, ["Hielo","Fantasma"])] },
+          { role: "Gimnasio 8", name: "Lectro (Volkner)", location: "Ciudad Marina", team: [mkMon("Jolteon", 135, 46, ["Eléctrico"]), mkMon("Octillery", 224, 47, ["Agua"]), mkMon("Luxray", 405, 48, ["Eléctrico"]), mkMon("Electivire", 466, 49, ["Eléctrico"])] },
+          { role: "Alto Mando 1", name: "Alejo (Aaron)", location: "Liga Pokémon", team: [mkMon("Dustox", 269, 53, ["Bicho","Veneno"]), mkMon("Heracross", 214, 54, ["Bicho","Lucha"]), mkMon("Vespiquen", 416, 54, ["Bicho","Volador"]), mkMon("Scizor", 212, 55, ["Bicho","Acero"]), mkMon("Drapion", 452, 57, ["Veneno","Siniestro"])] },
+          { role: "Alto Mando 2", name: "Gaia (Bertha)", location: "Liga Pokémon", team: [mkMon("Quagsire", 195, 55, ["Agua","Tierra"]), mkMon("Sudowoodo", 185, 56, ["Roca"]), mkMon("Golem", 76, 56, ["Roca","Tierra"]), mkMon("Whiscash", 340, 57, ["Agua","Tierra"]), mkMon("Hippowdon", 450, 59, ["Tierra"])] },
+          { role: "Alto Mando 3", name: "Fausto (Flint)", location: "Liga Pokémon", team: [mkMon("Houndoom", 229, 58, ["Siniestro","Fuego"]), mkMon("Rapidash", 78, 58, ["Fuego"]), mkMon("Drifblim", 426, 59, ["Fantasma","Volador"]), mkMon("Steelix", 208, 59, ["Acero","Tierra"]), mkMon("Infernape", 392, 61, ["Fuego","Lucha"])] },
+          { role: "Alto Mando 4", name: "Delos (Lucian)", location: "Liga Pokémon", team: [mkMon("Mr. Mime", 122, 59, ["Psíquico","Hada"]), mkMon("Espeon", 196, 60, ["Psíquico"]), mkMon("Alakazam", 65, 61, ["Psíquico"]), mkMon("Bronzong", 437, 63, ["Acero","Psíquico"]), mkMon("Gallade", 475, 63, ["Psíquico","Lucha"])] },
+          { role: "Campeona", name: "Cintia (Cynthia)", location: "Liga Pokémon", team: [mkMon("Spiritomb", 442, 61, ["Fantasma","Siniestro"], "Pressure", "Sitrus Berry", ["Shadow Ball","Dark Pulse","Psychic","Sucker Punch"]), mkMon("Roserade", 407, 60, ["Planta","Veneno"], "pending", "pending", ["Dazzling Gleam","Shadow Ball","Sludge Bomb","Energy Ball"]), mkMon("Gastrodon", 423, 60, ["Agua","Tierra"], "pending", "pending", ["Scald","Earthquake","Sludge Bomb","Rock Tomb"]), mkMon("Milotic", 350, 63, ["Agua"], "pending", "pending", ["Recover","Mirror Coat","Ice Beam","Scald"]), mkMon("Lucario", 448, 63, ["Lucha","Acero"], "pending", "pending", ["Aura Sphere","Dragon Pulse","Flash Cannon","Nasty Plot"]), mkMon("Garchomp", 445, 66, ["Dragón","Tierra"], "pending", "pending", ["Dragon Claw","Earthquake","Swords Dance","Poison Jab"])] }
+        ],
+        routes: [
+          { id: "bdsp-r201", name: "Ruta 201", method: "Hierba alta", rate: "Varía por especie", levels: "Nv. 2-3", conditions: "Sin restricción", diffs: "Igual en DB y PR", encounters: ["Starly", "Bidoof"] }
+        ]
+      },
+      sv: {
+        id: "sv",
+        name: "Escarlata y Púrpura",
+        structure: "3 Rutas: Travesía de Gimnasios + Senda Estrella + Dominantes + Liga",
+        rematch: "Torneo Escolar / Academia",
+        versionDiffs: "Koraidon / Paradojas Pasado (Escarlata) vs Miraidon / Paradojas Futuro (Púrpura).",
+        battles: [
+          { role: "Ruta 1 (Gimnasios)", name: "8 Líderes de Paldea", location: "Paldea", team: [mkMon("pending", 0, 0, [], "pending", "pending", ["pending"])] },
+          { role: "Ruta 2 (Dominantes)", name: "5 Pokémon Dominantes", location: "Paldea", team: [mkMon("pending", 0, 0, [], "pending", "pending", ["pending"])] },
+          { role: "Ruta 3 (Estrella)", name: "5 Jefes del Team Star", location: "Paldea", team: [mkMon("pending", 0, 0, [], "pending", "pending", ["pending"])] },
+          { role: "Liga Pokémon", name: "Alto Mando + Ságita (Geeta)", location: "Liga de Paldea", team: [mkMon("Glimmora", 970, 0, ["Roca","Veneno"], "pending", "pending", ["pending"])] }
+        ],
+        routes: [
+          { id: "sv-z1", name: "Zona Sur Área 1", method: "Mundo abierto", rate: "Varía por especie", levels: "Nv. 2-7", conditions: "Clima dinámico", diffs: "Exclusivas Escarlata/Púrpura", encounters: ["Lechonk", "Sprigatito/Fuecoco/Quaxly (inicial)", "Tarountula"] }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "pokemalos_nuzlocke_v1";
+    const loadNuzlocke = () => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    };
+    const saveNuzlocke = (data) => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+      catch (e) { document.getElementById("runtimeStatus").textContent = "Aviso: no se pudo guardar en localStorage."; }
+    };
+
+    const state = {
+      editionId: "rs",
+      battleIndex: 0,
+      nuzlocke: loadNuzlocke()
+    };
+
+    function initSelectors() {
+      const sel = document.getElementById("editionSelect");
+      sel.innerHTML = Object.values(POKEMALOS_EDITIONS)
+        .map(ed => `<option value="${ed.id}">${ed.name}</option>`)
+        .join("");
+      sel.value = state.editionId;
+      sel.addEventListener("change", () => {
+        state.editionId = sel.value;
+        state.battleIndex = 0;
+        render();
+      });
+
+      const fillTypes = (id, allowNone) => {
+        const el = document.getElementById(id);
+        el.innerHTML = (allowNone ? ['<option value="">(Ninguno)</option>'] : [])
+          .concat(TYPES.map(t => `<option value="${t}">${t}</option>`))
+          .join("");
+      };
+      fillTypes("atkType", false);
+      fillTypes("defType1", false);
+      fillTypes("defType2", true);
+      document.getElementById("atkType").value = "Fuego";
+      document.getElementById("defType1").value = "Planta";
+      ["atkType", "defType1", "defType2"].forEach(id =>
+        document.getElementById(id).addEventListener("change", renderCalc)
+      );
+
+      const tabs = [
+        ["tabBattles", "viewBattles"],
+        ["tabRoutes", "viewRoutes"],
+        ["tabCalc", "viewCalc"]
+      ];
+      tabs.forEach(([btnId, viewId]) => {
+        document.getElementById(btnId).addEventListener("click", () => {
+          tabs.forEach(([b, v]) => {
+            document.getElementById(b).classList.toggle("active", b === btnId);
+            document.getElementById(v).classList.toggle("hidden", v !== viewId);
+          });
+        });
+      });
+    }
+
+    function renderBattles() {
+      const ed = POKEMALOS_EDITIONS[state.editionId];
+      document.getElementById("editionSummary").textContent =
+        `${ed.structure} · Revancha: ${ed.rematch} · ${ed.versionDiffs}`;
+
+      const listEl = document.getElementById("battleList");
+      listEl.innerHTML = "";
+      ed.battles.forEach((b, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `item-btn ${idx === state.battleIndex ? "active" : ""}`;
+        btn.innerHTML = `<span><strong>${b.role}:</strong> ${b.name}</span><span class="badge">${b.location}</span>`;
+        btn.addEventListener("click", () => {
+          state.battleIndex = idx;
+          renderBattles();
+        });
+        listEl.appendChild(btn);
+      });
+
+      const battle = ed.battles[state.battleIndex] || ed.battles[0];
+      const detailEl = document.getElementById("battleDetail");
+      const teamHtml = battle.team.map(mon => {
+        const hasPending = mon.ability === "pending" || mon.item === "pending" || mon.moves.includes("pending") || mon.level === 0;
+        return `
+          <div class="poke-card">
+            <img src="${spriteUrl(mon.dex)}" alt="${mon.name}" onerror="this.onerror=null;this.src=ART_FALLBACK;" />
+            <div><strong>${mon.name}</strong> ${mon.level ? `<span class="badge">Nv. ${mon.level}</span>` : ""}</div>
+            <div class="meta">${mon.types.length ? mon.types.join(" / ") : "Tipo pending"}</div>
+            <div class="meta">Hab: ${mon.ability} · Obj: ${mon.item}</div>
+            <ul class="moves">${mon.moves.map(m => `<li>${m}</li>`).join("")}</ul>
+            <div style="margin-top:8px;">
+              <span class="badge ${hasPending ? "warn" : "ok"}">${hasPending ? "Campo puntual pending" : "Verificado"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      detailEl.innerHTML = `
+        <div class="meta"><strong>${battle.role}</strong> — ${battle.name} (${battle.location})</div>
+        <div class="team-grid">${teamHtml}</div>
+      `;
+    }
+
+    function renderRoutes() {
+      const ed = POKEMALOS_EDITIONS[state.editionId];
+      const container = document.getElementById("routeList");
+      container.innerHTML = "";
+      ed.routes.forEach(r => {
+        const key = `${ed.id}:${r.id}`;
+        const current = state.nuzlocke[key] || { status: "Disponible", catchName: "" };
+        const div = document.createElement("div");
+        div.className = "poke-card";
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;">
+            <div>
+              <strong>${r.name}</strong> <span class="badge">${r.method}</span> <span class="badge">${r.levels}</span>
+              <div class="meta">Especies: ${r.encounters.join(", ")} · Condiciones: ${r.conditions} · ${r.diffs}</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select data-key="${key}" class="nuz-status">
+                ${["Disponible", "Capturado", "Fallido", " Omitido"].map(s =>
+                  `<option value="${s.trim()}" ${current.status === s.trim() ? "selected" : ""}>${s.trim()}</option>`
+                ).join("")}
+              </select>
+              <input data-key="${key}" class="nuz-name" placeholder="Apodo / especie" value="${current.catchName}"
+                style="background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;" />
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll(".nuz-status").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const k = sel.dataset.key;
+          state.nuzlocke[k] = { ...(state.nuzlocke[k] || { catchName: "" }), status: sel.value };
+          saveNuzlocke(state.nuzlocke);
+        });
+      });
+      container.querySelectorAll(".nuz-name").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const k = inp.dataset.key;
+          state.nuzlocke[k] = { ...(state.nuzlocke[k] || { status: "Disponible" }), catchName: inp.value };
+          saveNuzlocke(state.nuzlocke);
+        });
+      });
+    }
+
+    function renderCalc() {
+      const atk = document.getElementById("atkType").value;
+      const d1 = document.getElementById("defType1").value;
+      const d2 = document.getElementById("defType2").value;
+      const chart = TYPE_CHART[atk] || {};
+      const m1 = chart[d1] ?? 1;
+      const m2 = d2 ? (chart[d2] ?? 1) : 1;
+      const total = m1 * m2;
+      document.getElementById("calcResult").textContent =
+        `Multiplicador: ${total}x (${atk} vs ${d1}${d2 ? "/" + d2 : ""})`;
+    }
+
+    function render() {
+      renderBattles();
+      renderRoutes();
+      renderCalc();
+    }
+
+    try {
+      initSelectors();
+      render();
+    } catch (err) {
+      document.getElementById("runtimeStatus").textContent = `Error JS: ${err.message}`;
+    }
+  </script>
+</body>
+</html>
