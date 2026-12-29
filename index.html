@@ -143,6 +143,22 @@ input:checked + .slider:before{transform:translateX(20px)}
   .wrap{padding:12px}
   main{padding:16px 12px 48px}
 }
+.roster-picker{background:#0d1526;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+.roster-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.roster-controls{display:grid;grid-template-columns:1fr 220px;gap:10px;margin-bottom:12px}
+.search-clear-wrap{position:relative;display:flex;align-items:center}
+.search-clear-wrap input{width:100%;padding-right:36px}
+.clear-x{position:absolute;right:8px;background:transparent;border:none;color:var(--muted);padding:4px 7px;cursor:pointer}
+.roster-scroll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:430px;overflow-y:auto;padding-right:4px}
+.poke-pick-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.poke-pick-top{display:flex;align-items:center;gap:10px}
+.poke-pick-top img{width:54px;height:54px;object-fit:contain;background:#0b1324;border-radius:10px;flex-shrink:0}
+.role-chips{display:flex;flex-wrap:wrap;gap:5px}
+.role-pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:#22324f;color:#dce8ff;border:1px solid #3a527a}
+.fav-star{margin-left:auto;background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 7px;color:var(--gold);cursor:pointer}
+.fav-star.active{background:#2d2614;border-color:var(--gold)}
+@media(max-width:900px){.roster-scroll{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.roster-controls{grid-template-columns:1fr}.roster-scroll{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
